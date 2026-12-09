@@ -142,12 +142,6 @@ button,input{font-family:inherit}
 }
 .s-cat{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
 #sName{margin:0;font:600 clamp(20px,5.2vw,28px)/1.12 var(--disp);color:var(--champ);text-transform:capitalize}
-.wt-row{display:flex;gap:6px;margin-top:4px}
-.wt-b{
-  height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);
-  background:rgba(16,14,20,.75);color:var(--muted);font:600 11px/1 var(--sans);cursor:pointer;
-}
-.wt-b.active{background:var(--gold);border-color:var(--gold);color:#050507}
 
 .s-acts{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
 .rot-btn{
@@ -267,11 +261,6 @@ button,input{font-family:inherit}
     <div class="spec-bar">
       <div class="s-cat" id="sCat">Loading Prism…</div>
       <h2 id="sName">Choco·AI</h2>
-      <div class="wt-row" id="wtRow">
-        <button class="wt-b active" data-wt="250g">250g</button>
-        <button class="wt-b" data-wt="500g">500g</button>
-        <button class="wt-b" data-wt="1kg">1kg</button>
-      </div>
       <div class="s-acts">
         <button class="rot-btn" id="prevBtn" aria-label="Rotate left">‹</button>
         <button class="s-btn gold" id="addBtn">+ Add to Box</button>
@@ -378,8 +367,8 @@ window.addEventListener("load", async () => {
   const faceImgs = [$("#img0"), $("#img1"), $("#img2"), $("#img3")];
 
   let activeTab = "all", searchTerm = "", viewMode = "cube", filtered = [];
-  let stepCount = 0, selWeight = "250g", toastTimer = 0;
-  const box = new Map(); // id_wt -> { item, weight, qty }
+  let stepCount = 0, toastTimer = 0;
+  const box = new Map(); // id -> { item, qty }
 
   function showToast(msg) {
     toast.textContent = msg;
@@ -389,20 +378,19 @@ window.addEventListener("load", async () => {
   }
 
   const wa = msg => window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-  const sendSingle = (it, wt) => wa(`Hello, I would like to order:\n• ${it.name} — ${wt} (${it.categoryLabel})\nPhoto: https://drive.google.com/file/d/${it.id}/view`);
+  const sendSingle = it => wa(`Hello, I would like to order:\n• ${it.name} (${it.categoryLabel})\nPhoto: https://drive.google.com/file/d/${it.id}/view`);
   const sendBox = () => {
     if (!box.size) return;
-    const lines = [...box.values()].map((e, i) => `${i + 1}. ${e.item.name} — ${e.weight} × ${e.qty} (${e.item.categoryLabel})\n   https://drive.google.com/file/d/${e.item.id}/view`);
+    const lines = [...box.values()].map((e, i) => `${i + 1}. ${e.item.name} × ${e.qty} (${e.item.categoryLabel})\n   https://drive.google.com/file/d/${e.item.id}/view`);
     wa(`Hello, here is my Choco·AI Tasting Box:\n\n${lines.join("\n")}\n\nPlease confirm availability and total price.`);
   };
 
-  function addToBox(it, wt) {
+  function addToBox(it) {
     if (!it) return;
-    const key = `${it.id}_${wt}`;
-    const ex = box.get(key);
-    box.set(key, { item: it, weight: wt, qty: ex ? ex.qty + 1 : 1 });
+    const ex = box.get(it.id);
+    box.set(it.id, { item: it, qty: ex ? ex.qty + 1 : 1 });
     syncBox();
-    showToast(`Added ${it.name} (${wt}) ✓`);
+    showToast(`Added ${it.name} ✓`);
     if (navigator.vibrate) navigator.vibrate(14);
   }
 
@@ -420,7 +408,7 @@ window.addEventListener("load", async () => {
       listEl.innerHTML = entries.map(([key, e]) => `
         <div class="b-row">
           <img src="${e.item.thumb}" alt="" referrerpolicy="no-referrer">
-          <div class="b-info"><strong>${esc(e.item.name)}</strong><span>${e.weight} · ${esc(TAB_NAMES[e.item.category] || e.item.category)}</span></div>
+          <div class="b-info"><strong>${esc(e.item.name)}</strong><span>${esc(TAB_NAMES[e.item.category] || e.item.category)}</span></div>
           <div class="b-qty">
             <button data-dec="${key}" aria-label="Decrease">−</button>
             <span>${e.qty}</span>
@@ -509,19 +497,13 @@ window.addEventListener("load", async () => {
 
   $("#prevBtn").addEventListener("click", () => rotateCube(-1));
   $("#nextBtn").addEventListener("click", () => rotateCube(1));
-  $("#wtRow").addEventListener("click", e => {
-    const b = e.target.closest("[data-wt]");
-    if (!b) return;
-    selWeight = b.dataset.wt;
-    $("#wtRow").querySelectorAll(".wt-b").forEach(x => x.classList.toggle("active", x === b));
-  });
   $("#addBtn").addEventListener("click", () => {
     if (!filtered.length) return;
-    addToBox(filtered[mod(stepCount, filtered.length)], selWeight);
+    addToBox(filtered[mod(stepCount, filtered.length)]);
   });
   $("#orderBtn").addEventListener("click", () => {
     if (!filtered.length) return;
-    sendSingle(filtered[mod(stepCount, filtered.length)], selWeight);
+    sendSingle(filtered[mod(stepCount, filtered.length)]);
   });
 
   /* Grid Interactions */
@@ -530,7 +512,7 @@ window.addEventListener("load", async () => {
     if (addBtn) {
       e.stopPropagation();
       const it = CATALOG_ITEMS.find(i => i.id === addBtn.dataset.qadd);
-      if (it) addToBox(it, selWeight);
+      if (it) addToBox(it);
       return;
     }
     const card = e.target.closest("[data-jump]");
