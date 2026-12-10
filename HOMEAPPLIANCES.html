@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Storefront Theme Gallery</title>
+<title>Storefront Theme Gallery — Home Appliances</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -82,7 +82,7 @@ body{
   to{opacity:1;transform:translateY(0) scale(1)}
 }
 
-.cat-tab:focus-visible,.theme-pill:focus-visible,.device-btn:focus-visible{
+.theme-pill:focus-visible,.device-btn:focus-visible{
   outline:2px solid var(--gold-soft);outline-offset:3px;
 }
 
@@ -93,27 +93,13 @@ body{
 }
 .showcase-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 
-/* direct 6-category switcher */
-.cat-tabs{
-  display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;
-}
-.cat-tab{
-  position:relative;overflow:hidden;
+.cat-badge{
   display:inline-flex;align-items:center;gap:8px;
   padding:9px 16px;border-radius:99px;
-  border:1px solid rgba(212,175,55,.24);
-  background:rgba(18,5,4,.78);
-  color:var(--muted);font:inherit;font-size:.84rem;font-weight:700;
-  letter-spacing:.03em;cursor:pointer;
-  transition:all .25s var(--ease-spring);
-}
-.cat-tab:hover{
-  color:var(--text);border-color:rgba(243,212,121,.5);
-}
-.cat-tab.on{
-  color:var(--gold-soft);
-  border-color:rgba(243,212,121,.65);
+  border:1px solid rgba(243,212,121,.65);
   background:linear-gradient(135deg,rgba(46,13,8,.95),rgba(24,7,5,.92));
+  color:var(--gold-soft);font-size:.84rem;font-weight:700;
+  letter-spacing:.03em;
   box-shadow:0 0 20px rgba(212,175,55,.16);
 }
 
@@ -251,7 +237,7 @@ body{
 @media(max-width:620px){
   body{padding:12px 8px}
   .shell{padding:12px 10px;border-radius:18px}
-  .cat-tab{padding:8px 13px;font-size:.78rem}
+  .cat-badge{padding:8px 13px;font-size:.78rem}
   .theme-bar{padding:8px 10px}
   .theme-pill{padding:7px 13px;font-size:.78rem}
   .frame-stage{height:76vh;min-height:480px}
@@ -270,7 +256,7 @@ body{
   <section id="view-themes">
     <div class="showcase-top">
       <div class="showcase-left">
-        <div class="cat-tabs" id="catTabs" role="tablist" aria-label="Select storefront category"></div>
+        <div class="cat-badge">🔌 HOME APPLIANCES</div>
       </div>
       <div class="kbd-hints">
         <span>Switch Theme: <kbd>←</kbd> <kbd>→</kbd></span>
@@ -309,14 +295,7 @@ body{
 <script>
 const REPO_BASE_URL = "https://livedishai.github.io/aicarddemo/";
 
-const CATEGORIES = [
-  { name: "BEAUTY SALOON", icon: "💇‍♀️", folder: "BEAUTY SALOON" },
-  { name: "CUSTOMISED GIFTS", icon: "🎁", folder: "CUSTOMISED GIFTS" },
-  { name: "EYEWEAR", icon: "🕶️", folder: "EYEWEAR" },
-  { name: "FOOTWEAR", icon: "👟", folder: "FOOTWEAR" },
-  { name: "FURNITURE", icon: "🛋️", folder: "FURNITURE" },
-  { name: "HOME APPLIANCES", icon: "🔌", folder: "HOME APPLIANCES" }
-];
+const CATEGORY = { name: "HOME APPLIANCES", icon: "🔌", folder: "HOME APPLIANCES" };
 
 const THEMES = [
   { file: "cho1.html", label: "Theme 1" },
@@ -327,42 +306,15 @@ const THEMES = [
 ];
 
 const state = {
-  categoryIndex: 0,
   themeIndex: 0
 };
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 
 const tplFrame = $("tplFrame");
 const frameLoader = $("frameLoader");
 const shimmerBar = $("shimmerBar");
 let loadTimer = 0;
-
-/* ---------- category switcher pills ---------- */
-function renderCategoryTabs(){
-  $("catTabs").innerHTML = CATEGORIES.map((cat, i) => `
-    <button
-      type="button"
-      role="tab"
-      aria-selected="${i === state.categoryIndex}"
-      class="cat-tab ${i === state.categoryIndex ? "on" : ""}"
-      onclick="selectCategory(${i})"
-    >
-      <span>${cat.icon}</span>
-      <span>${esc(cat.name)}</span>
-    </button>
-  `).join("");
-}
-
-function selectCategory(idx){
-  if (idx === state.categoryIndex) return;
-  state.categoryIndex = idx;
-  state.themeIndex = 0;
-  tplFrame.dataset.loadedKey = "";
-  renderCategoryTabs();
-  renderTheme();
-}
 
 /* ---------- viewport toggle (Desktop / Mobile) ---------- */
 function setViewportMode(mode){
@@ -407,10 +359,9 @@ tplFrame.addEventListener("load", () => {
 });
 
 function renderTheme(){
-  const cat = CATEGORIES[state.categoryIndex];
   const idx = state.themeIndex;
   const theme = THEMES[idx];
-  const folder = cat.folder;
+  const folder = CATEGORY.folder;
   const liveUrl = getThemeUrl(folder, theme.file);
   const loadKey = `${folder}/${theme.file}`;
 
@@ -435,7 +386,7 @@ function renderTheme(){
   if (tplFrame.dataset.loadedKey !== loadKey) {
     clearTimeout(loadTimer);
     $("loaderText").textContent = `Loading ${theme.label}…`;
-    $("loaderSub").textContent = `${cat.name} · ${theme.file}`;
+    $("loaderSub").textContent = `${CATEGORY.name} · ${theme.file}`;
     frameLoader.classList.add("show");
     shimmerBar.classList.add("show");
     tplFrame.classList.add("is-loading");
@@ -452,8 +403,7 @@ function renderTheme(){
   }
 }
 
-/* ---------- initialize directly into first category ---------- */
-renderCategoryTabs();
+/* ---------- initialize directly into home appliances ---------- */
 renderTheme();
 
 /* ---------- keyboard shortcuts ---------- */
@@ -464,7 +414,7 @@ window.addEventListener("keydown", e => {
 
 /* ---------- tactile ripple ---------- */
 document.addEventListener("pointerdown", e => {
-  const b = e.target.closest(".cat-tab, .theme-pill, .device-btn");
+  const b = e.target.closest(".theme-pill, .device-btn");
   if (!b) return;
   const r = b.getBoundingClientRect();
   const d = Math.max(r.width, r.height) / 2.2;
