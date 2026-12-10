@@ -27,7 +27,8 @@
   --ease-smooth:cubic-bezier(.22,1,.36,1);
 }
 
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 html{scroll-behavior:smooth}
 body{
   min-height:100vh;
@@ -360,6 +361,18 @@ h1{font-size:clamp(1.7rem,4vw,2.35rem);font-weight:700;line-height:1.12;letter-s
 }
 @keyframes rip{to{transform:scale(4);opacity:0}}
 
+/* ---------- security toast ---------- */
+#secToast{
+  position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);z-index:9999;
+  padding:10px 20px;border-radius:99px;background:rgba(24,7,5,.95);
+  border:1px solid var(--gold);color:var(--gold-soft);
+  font-size:.84rem;font-weight:700;letter-spacing:.02em;
+  box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 18px rgba(212,175,55,.2);
+  opacity:0;pointer-events:none;
+  transition:opacity .25s var(--ease-spring),transform .25s var(--ease-spring);
+}
+#secToast.show{opacity:1;transform:translate(-50%,0)}
+
 @media(max-width:720px){
   .kbd-hints,.device-toggle{display:none}
 }
@@ -385,6 +398,7 @@ h1{font-size:clamp(1.7rem,4vw,2.35rem);font-weight:700;line-height:1.12;letter-s
 <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="grain"></div>
 <canvas id="spark"></canvas>
+<div id="secToast" role="status" aria-live="polite"></div>
 
 <main class="shell" id="shell">
   <!-- View 1: All Categories -->
@@ -443,6 +457,37 @@ h1{font-size:clamp(1.7rem,4vw,2.35rem);font-weight:700;line-height:1.12;letter-s
 </main>
 
 <script>
+/* ---------- Cross-Platform Deterrence (Windows, macOS, Android) ---------- */
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById("secToast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+// Block right-click (Windows/macOS) & long-press context menu (Android)
+document.addEventListener("contextmenu", e => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  e.preventDefault();
+  showToast("Action Disabled");
+});
+
+// Block DevTools, View Source & Save shortcuts across Windows (Ctrl) & macOS (Cmd)
+document.addEventListener("keydown", e => {
+  const key = (e.key || "").toUpperCase();
+  const isWinDevTools = e.ctrlKey && e.shiftKey && (key === "I" || key === "J" || key === "C");
+  const isMacDevTools = e.metaKey && e.altKey && (key === "I" || key === "J" || key === "C" || key === "U");
+  const isViewSourceOrSave = (e.ctrlKey || e.metaKey) && (key === "U" || key === "S");
+
+  if (e.key === "F12" || isWinDevTools || isMacDevTools || isViewSourceOrSave) {
+    e.preventDefault();
+    showToast("Action Disabled");
+  }
+});
+
 const REPO_BASE_URL = "https://livedishai.github.io/aicarddemo/";
 
 const CATEGORIES = [

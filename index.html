@@ -13,7 +13,8 @@
   --line:rgba(205,116,87,.32); --text:#fff6f3; --muted:#e3b8aa; --glass:rgba(34,10,6,.62);
   --ease:cubic-bezier(.22,1,.36,1);
 }
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
 html{scroll-behavior:smooth}
 body{
   min-height:100vh;background:var(--bg);color:var(--text);
@@ -214,6 +215,16 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
 .row strong{text-align:right;word-break:break-word}
 #confetti{position:fixed;inset:0;z-index:5;pointer-events:none}
 
+/* ---------- security toast ---------- */
+#secToast{
+  position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);z-index:9999;
+  padding:10px 20px;border-radius:99px;background:rgba(34,10,6,.95);
+  border:1px solid var(--orange);color:#fff;font-size:.85rem;font-weight:700;
+  box-shadow:0 12px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;
+  transition:opacity .25s var(--ease),transform .25s var(--ease);
+}
+#secToast.show{opacity:1;transform:translate(-50%,0)}
+
 @media(max-width:620px){
   body{padding:12px 8px}
   .wizard{padding:22px 16px;border-radius:22px}
@@ -231,6 +242,7 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
 <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <canvas id="spark"></canvas>
 <canvas id="confetti"></canvas>
+<div id="secToast" role="status" aria-live="polite"></div>
 
 <main class="wizard" id="wizard">
   <div class="stepper" id="stepper"></div>
@@ -315,6 +327,37 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
 </main>
 
 <script>
+/* ---------- Cross-Platform Deterrence (Windows, macOS, Android) ---------- */
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById("secToast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+// Block right-click (Windows/macOS) & long-press context menu (Android)
+document.addEventListener("contextmenu", e => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  e.preventDefault();
+  showToast("Action Disabled");
+});
+
+// Block DevTools, View Source & Save shortcuts across Windows (Ctrl) & macOS (Cmd)
+document.addEventListener("keydown", e => {
+  const key = (e.key || "").toUpperCase();
+  const isWinDevTools = e.ctrlKey && e.shiftKey && (key === "I" || key === "J" || key === "C");
+  const isMacDevTools = e.metaKey && e.altKey && (key === "I" || key === "J" || key === "C" || key === "U");
+  const isViewSourceOrSave = (e.ctrlKey || e.metaKey) && (key === "U" || key === "S");
+
+  if (e.key === "F12" || isWinDevTools || isMacDevTools || isViewSourceOrSave) {
+    e.preventDefault();
+    showToast("Action Disabled");
+  }
+});
+
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKodn5zebZVYngh-zJ8vqH0Jwd1377ZkVJ_2NqHsyJ5K0p37_PDXZ8KVoU7gvLlQ/exec";
 
 const state = { leadId:"LEAD-"+Date.now(), currentStep:1, customerName:"", whatsappNumber:"", category:"", gmailId:"", gmailPassword:"", products:[], templateIndex:0 };
