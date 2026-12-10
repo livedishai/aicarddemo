@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pendulum Reveal Hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-top: #e86c45;
+    --bg-bot: #d95a33;
+    --ink: #171211;
+    --light: #fff6f2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+    color: var(--ink);
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .hero {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* Top Navigation */
+  nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 26px 40px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 3px;
+    border: 2.5px solid var(--ink); background: var(--light);
+  }
+  .nav-links { display: flex; gap: 24px; opacity: 0.85; }
+  .nav-links a { color: inherit; text-decoration: none; }
+  .cta {
+    background: var(--ink); color: var(--light);
+    padding: 9px 18px; border-radius: 99px;
+    text-decoration: none; font-size: 0.8rem;
+  }
+
+  /* Stacked Headline Layers */
+  .layer {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 24px;
+    pointer-events: none;
+    will-change: clip-path;
+  }
+
+  .headline-dark {
+    font-size: clamp(2.6rem, 7.2vw, 6rem);
+    font-weight: 900;
+    line-height: 0.94;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    text-transform: uppercase;
+  }
+
+  .headline-light {
+    font-size: clamp(2.8rem, 7.6vw, 6.2rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    color: var(--light);
+    text-transform: uppercase;
+  }
+
+  /* Footer caption */
+  .meta {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    text-align: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.6;
+    opacity: 0.85;
+  }
+  .meta span {
+    display: block;
+    margin-top: 4px;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-weight: 600;
+    opacity: 0.75;
+  }
+
+  /* Pendulum String (SVG) + Draggable Badge */
+  .string-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 8;
+    pointer-events: none;
+  }
+
+  .badge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 9;
+    width: 78px;
+    height: 78px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #271e1c, #110d0c);
+    color: #e9744d;
+    display: grid;
+    place-items: center;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    box-shadow:
+      0 22px 38px rgba(0, 0, 0, 0.35),
+      inset 0 1px 1px rgba(255, 255, 255, 0.16);
+    cursor: grab;
+    touch-action: none;
+    will-change: transform;
+  }
+  .badge::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid #171211;
+    background: #332724;
+  }
+  .badge:active { cursor: grabbing; }
+
+  @media (max-width: 700px) {
+    nav { padding: 20px; }
+    .nav-links { display: none; }
+    .badge { width: 64px; height: 64px; font-size: 1.15rem; border-radius: 15px; }
+  }
+</style>
+</head>
+<body>
+  <section class="hero" id="hero">
+    <nav>
+      <div class="brand"><span class="brand-dot"></span> Daniel Marlowe</div>
+      <div class="nav-links">
+        <a href="#">About</a>
+        <a href="#">Experience</a>
+        <a href="#">Projects</a>
+        <a href="#">Skills</a>
+      </div>
+      <a href="#" class="cta">Let's talk</a>
+    </nav>
+
+    <!-- Right side of string (Dark Text) -->
+    <div class="layer" id="layerDark">
+      <div class="headline-dark">
+        NEED<br>PRODUCT-<br>LED<br>GROWTH?
+      </div>
+    </div>
+
+    <!-- Left side of string (White Text) -->
+    <div class="layer" id="layerLight">
+      <div class="headline-light">ASK DANIEL.</div>
+    </div>
+
+    <!-- Pendulum String -->
+    <svg class="string-svg">
+      <line id="stringLine" stroke="#171211" stroke-width="2" />
+    </svg>
+
+    <!-- Hanging Badge (Drag or let swing) -->
+    <div class="badge" id="badge" title="Drag to swing">DM</div>
+
+    <div class="meta">
+      Chief Marketing Officer · B2B<br>
+      SaaS Growth &amp; Brand Leader
+      <span>danielmarlowe.example.com</span>
+    </div>
+  </section>
+
+<script>
+  const hero = document.getElementById("hero");
+  const layerDark = document.getElementById("layerDark");
+  const layerLight = document.getElementById("layerLight");
+  const stringLine = document.getElementById("stringLine");
+  const badge = document.getElementById("badge");
+
+  let W = 0, H = 0;
+  let pivotX = 0, pivotY = 0, ropeLen = 0;
+
+  // Pendulum state
+  let dragging = false;
+  let angle = -0.36;         // radians
+  let angularVel = 0;
+  let autoTime = 0;
+  let lastTs = performance.now();
+
+  function resize() {
+    W = hero.clientWidth;
+    H = hero.clientHeight;
+    pivotX = W * 0.5;
+    pivotY = -H * 0.85;       // Elevated pivot above viewport
+    ropeLen = -pivotY + H * 0.68;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function renderFrame() {
+    const tanA = Math.tan(angle);
+    const xTop = pivotX + (0 - pivotY) * tanA;
+    const xBot = pivotX + (H - pivotY) * tanA;
+
+    const bobX = pivotX + ropeLen * Math.sin(angle);
+    const bobY = pivotY + ropeLen * Math.cos(angle);
+
+    // Update string SVG line
+    stringLine.setAttribute("x1", xTop.toFixed(1));
+    stringLine.setAttribute("y1", "0");
+    stringLine.setAttribute("x2", bobX.toFixed(1));
+    stringLine.setAttribute("y2", bobY.toFixed(1));
+
+    // Position & rotate badge along pendulum angle
+    const deg = (-angle * 180) / Math.PI;
+    badge.style.transform =
+      `translate3d(${(bobX - badge.offsetWidth / 2).toFixed(1)}px, ${(bobY - badge.offsetHeight / 2).toFixed(1)}px, 0) rotate(${deg.toFixed(2)}deg)`;
+
+    // Clip-path wipe synced to the exact string line
+    layerLight.style.clipPath =
+      `polygon(-200% 0%, ${xTop.toFixed(1)}px 0px, ${xBot.toFixed(1)}px ${H}px, -200% 100%)`;
+    layerDark.style.clipPath =
+      `polygon(${xTop.toFixed(1)}px 0px, 300% 0%, 300% 100%, ${xBot.toFixed(1)}px ${H}px)`;
+  }
+
+  function tick(ts) {
+    const dt = Math.min((ts - lastTs) / 1000, 0.05);
+    lastTs = ts;
+
+    if (!dragging) {
+      // Smooth continuous pendulum swing
+      autoTime += dt * 1.45;
+      const maxAngle = Math.min(0.42, Math.atan((W * 0.44) / (H - pivotY)));
+      const targetAngle = Math.sin(autoTime) * maxAngle;
+      angle += (targetAngle - angle) * Math.min(1, dt * 8);
+    }
+
+    renderFrame();
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // Interactive drag support
+  badge.addEventListener("pointerdown", e => {
+    dragging = true;
+    badge.setPointerCapture(e.pointerId);
+  });
+
+  window.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const dx = e.clientX - pivotX;
+    const dy = Math.max(80, e.clientY - pivotY);
+    angle = Math.max(-0.55, Math.min(0.55, Math.atan2(dx, dy)));
+  });
+
+  window.addEventListener("pointerup", () => {
+    if (!dragging) return;
+    dragging = false;
+    // Sync auto-swing phase with release position for a seamless handoff
+    const maxAngle = Math.min(0.42, Math.atan((W * 0.44) / (H - pivotY)));
+    autoTime = Math.asin(Math.max(-1, Math.min(1, angle / maxAngle)));
+  });
+</script>
+</body>
+</html>
