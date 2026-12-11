@@ -104,17 +104,22 @@ input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(221,81,23,.22);
 .btn{
   position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;
   padding:14px 26px;border-radius:14px;border:none;font:inherit;font-weight:700;font-size:.97rem;cursor:pointer;
-  transition:transform .25s var(--ease),box-shadow .25s,background .25s;color:#fff;text-decoration:none;
+  transition:transform .25s var(--ease),box-shadow .25s,background .25s,opacity .25s;color:#fff;text-decoration:none;
 }
 .btn:focus-visible,.theme-pill:focus-visible,.cat:focus-visible,.btn-plus:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.btn:disabled{opacity:.65;cursor:wait}
+.btn:disabled,.btn.disabled{opacity:.55;cursor:wait;pointer-events:none}
 .btn-primary{background:linear-gradient(135deg,var(--terra),var(--orange));box-shadow:0 10px 26px rgba(195,61,22,.4)}
 .btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 16px 34px rgba(221,81,23,.55)}
 .btn-primary:active{transform:translateY(0) scale(.97)}
 .btn-primary::before{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .7s}
 .btn-primary:hover::before{left:130%}
 .btn-whatsapp{background:linear-gradient(135deg,#128C7E,#25D366);box-shadow:0 10px 26px rgba(37,211,102,.35)}
-.btn-whatsapp:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(37,211,102,.5)}
+.btn-whatsapp:hover:not(.disabled){transform:translateY(-2px);box-shadow:0 16px 34px rgba(37,211,102,.55)}
+.btn-whatsapp.ready{animation:waPulse 1.8s ease-in-out infinite}
+@keyframes waPulse{
+  0%,100%{box-shadow:0 10px 26px rgba(37,211,102,.4),0 0 0 0 rgba(37,211,102,.55)}
+  50%{box-shadow:0 14px 32px rgba(37,211,102,.65),0 0 0 8px rgba(37,211,102,0)}
+}
 .btn-secondary{background:rgba(205,116,87,.12);border:1px solid var(--line)}
 .btn-secondary:hover{background:rgba(205,116,87,.24);transform:translateX(-2px)}
 .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
@@ -166,7 +171,7 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
 @keyframes chipOut{to{opacity:0;transform:scale(.4)}}
 .empty{color:rgba(227,184,170,.6);font-size:.9rem;align-self:center}
 
-/* ---------- templates (max visibility showcase) ---------- */
+/* ---------- templates ---------- */
 .viewport{
   width:100%;border-radius:18px;border:1px solid var(--line);
   background:#0b0709;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45);
@@ -204,10 +209,18 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
   background:var(--rust);color:#fff;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;
 }
 
-/* ---------- done ---------- */
+/* ---------- done & diagnostics ---------- */
 .capture-area{padding:14px;border-radius:20px;background:#1e0704}
 .badge{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;color:#a8f0c6;background:rgba(34,139,87,.22);border:1px solid rgba(168,240,198,.3);padding:5px 12px;border-radius:99px;margin-bottom:16px}
-.badge.warn{color:#ffcf99;background:rgba(200,120,30,.2);border-color:rgba(255,207,153,.3)}
+.badge.warn{color:#ffcf99;background:rgba(200,120,30,.22);border-color:rgba(255,207,153,.35)}
+.diag-banner{
+  display:none;margin-top:14px;padding:12px 14px;border-radius:14px;
+  background:rgba(200,105,25,.18);border:1px solid rgba(255,190,120,.38);
+  color:#ffd8a8;font-size:.82rem;line-height:1.45;
+}
+.diag-banner.show{display:block}
+.diag-banner strong{display:block;color:#fff;margin-bottom:3px}
+.wa-note{font-size:.8rem;color:#9ef0be;font-weight:600;margin-top:8px;min-height:18px;text-align:right}
 .check{width:84px;height:84px;margin-bottom:14px}
 .check circle{fill:none;stroke:var(--orange);stroke-width:4;stroke-dasharray:226;stroke-dashoffset:226;animation:draw .9s .1s var(--ease) forwards}
 .check path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .6s .8s var(--ease) forwards}
@@ -238,6 +251,8 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
   .theme-pill{padding:6px 11px;font-size:.76rem}
   .frame-wrap{height:72vh;min-height:480px}
   .hint{display:none}
+  .actions .btn-whatsapp{width:100%}
+  .wa-note{text-align:left}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
@@ -323,20 +338,27 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
   <section class="step" id="step-6">
     <div class="capture-area" id="captureArea">
       <svg class="check" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/><path d="M26 43l11 11 21-23"/></svg>
-      <div class="badge" id="syncStatusBadge">● Saving to Sheets &amp; Google Drive…</div>
+      <div class="badge" id="syncStatusBadge">● Capturing screenshot &amp; saving order…</div>
       <h1>Setup complete!</h1>
       <p class="subtitle">Your details are recorded. Our team will set up your storefront shortly.</p>
       <div class="summary" id="summaryBox"></div>
     </div>
+
+    <div class="diag-banner" id="driveErrorBanner" role="status">
+      <strong>Saved to Google Sheets — Drive screenshot upload warning</strong>
+      <span id="driveErrorText"></span>
+    </div>
+
     <div class="actions">
       <button class="btn btn-secondary" onclick="startNewOrder()">Start over</button>
-      <a class="btn btn-whatsapp" id="waSendBtn" href="#" target="_blank" rel="noopener">Send Screenshot Link on WhatsApp ↗</a>
+      <a class="btn btn-whatsapp disabled" id="waSendBtn" href="#" target="_blank" rel="noopener">Preparing screenshot link…</a>
     </div>
+    <div class="wa-note" id="waStatusNote">Uploading screenshot to Google Drive before opening WhatsApp…</div>
   </section>
 </main>
 
 <script>
-/* ---------- Cross-Platform Deterrence (Windows, macOS, Android) ---------- */
+/* ---------- Cross-Platform Deterrence ---------- */
 let toastTimer = null;
 function showToast(msg) {
   const t = document.getElementById("secToast");
@@ -344,23 +366,20 @@ function showToast(msg) {
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
-// Block right-click (Windows/macOS) & long-press context menu (Android)
 document.addEventListener("contextmenu", e => {
   if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
   e.preventDefault();
   showToast("Action Disabled");
 });
 
-// Block DevTools, View Source & Save shortcuts across Windows (Ctrl) & macOS (Cmd)
 document.addEventListener("keydown", e => {
   const key = (e.key || "").toUpperCase();
   const isWinDevTools = e.ctrlKey && e.shiftKey && (key === "I" || key === "J" || key === "C");
   const isMacDevTools = e.metaKey && e.altKey && (key === "I" || key === "J" || key === "C" || key === "U");
   const isViewSourceOrSave = (e.ctrlKey || e.metaKey) && (key === "U" || key === "S");
-
   if (e.key === "F12" || isWinDevTools || isMacDevTools || isViewSourceOrSave) {
     e.preventDefault();
     showToast("Action Disabled");
@@ -370,8 +389,13 @@ document.addEventListener("keydown", e => {
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKodn5zebZVYngh-zJ8vqH0Jwd1377ZkVJ_2NqHsyJ5K0p37_PDXZ8KVoU7gvLlQ/exec";
 const ADMIN_WHATSAPP = "917019743880";
 
+function newSubmissionKey(){
+  return "SUB-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+}
+
 const state = {
   leadId: "OOTY003-NEW",
+  submissionKey: newSubmissionKey(),
   currentStep: 1,
   customerName: "",
   whatsappNumber: "",
@@ -418,6 +442,19 @@ function getTemplateUrl(file){
 const STEPS = [{i:"👤",t:"Contact"},{i:"🏷️",t:"Category"},{i:"✉️",t:"Gmail"},{i:"📦",t:"Products"},{i:"🎨",t:"Template"}];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- Lightweight Health Check ---------- */
+(async function checkBackendHealth(){
+  try {
+    const res = await fetch(SCRIPT_URL, { method: "GET" });
+    const info = await res.json();
+    if (!info || !info.ok) {
+      console.warn("Apps Script health check warning:", info);
+    }
+  } catch (err) {
+    console.warn("Apps Script health check unreachable:", err);
+  }
+})();
 
 /* ---------- Render Summary Rows ---------- */
 function renderSummaryRows(orderId){
@@ -478,13 +515,19 @@ async function syncCompletedOrder(screenshotBase64){
       state.leadId = data.orderId;
     }
     return {
-      ok: data && data.status === "success",
+      ok: Boolean(data && data.status === "success"),
       orderId: (data && data.orderId) || state.leadId,
-      driveUrl: (data && data.driveUrl) || ""
+      driveUrl: (data && data.driveUrl) || "",
+      driveError: (data && data.driveError) || (data && data.message) || ""
     };
   }catch(e){
     console.error("Failed to sync order:", e);
-    return { ok: false, orderId: state.leadId, driveUrl: "" };
+    return {
+      ok: false,
+      orderId: state.leadId,
+      driveUrl: "",
+      driveError: e && e.message ? e.message : "Network error reaching Apps Script"
+    };
   }
 }
 
@@ -499,7 +542,7 @@ function buildWhatsAppUrl(orderId, driveUrl){
     `• *Gmail:* ${state.gmailId}`,
     `• *Products (${state.products.length}):* ${state.products.join(", ")}`,
     `• *Theme:* ${tpl.name}`,
-    driveUrl ? `\n📸 *Summary Screenshot (Google Drive):*\n${driveUrl}` : `\n📸 *Summary Screenshot saved to Google Drive.*`
+    driveUrl ? `\n📸 *Summary Screenshot (Google Drive):*\n${driveUrl}` : `\n📸 *Order recorded in Google Sheets.*`
   ];
   return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
@@ -639,11 +682,8 @@ function renderTemplate(){
     $("loaderText").textContent = "Loading live template…";
     $("loaderSub").textContent = `Connecting to overlaygifts.github.io/echodemo/${folder}/${t.file}`;
     frameLoader.classList.add("show");
-    tplFrame.src = "about:blank";
-    requestAnimationFrame(() => {
-      tplFrame.src = liveUrl;
-      tplFrame.dataset.loadedKey = loadKey;
-    });
+    tplFrame.src = liveUrl;
+    tplFrame.dataset.loadedKey = loadKey;
     loadTimer = setTimeout(() => {
       $("loaderText").textContent = "Taking longer than expected or page not found";
       $("loaderSub").textContent = `Verify ${folder}/${t.file} is published in echodemo.`;
@@ -654,17 +694,31 @@ function renderTemplate(){
 /* ---------- finish ---------- */
 async function finishSetup(){
   const btn = $("finishBtn");
+  const waBtn = $("waSendBtn");
+  const waNote = $("waStatusNote");
+  const diagBanner = $("driveErrorBanner");
+  const diagText = $("driveErrorText");
+  const b = $("syncStatusBadge");
+
   btn.disabled = true;
   btn.textContent = "Saving order & screenshot…";
 
-  const b = $("syncStatusBadge");
+  // Reset Step 6 status indicators before rendering
   b.classList.remove("warn");
-  b.textContent = "● Generating order & saving screenshot…";
+  b.textContent = "● Capturing screenshot & saving order…";
+  diagBanner.classList.remove("show");
+  diagText.textContent = "";
+
+  waBtn.classList.add("disabled");
+  waBtn.classList.remove("ready");
+  waBtn.href = "#";
+  waBtn.textContent = "Preparing screenshot link…";
+  waNote.textContent = "Uploading screenshot to Google Drive before opening WhatsApp…";
 
   renderSummaryRows("Assigning Order ID…");
   goToStep(6);
 
-  await new Promise(r => setTimeout(r, 250));
+  await new Promise(r => setTimeout(r, 260));
   const screenshotBase64 = await captureSummaryScreenshot();
   const result = await syncCompletedOrder(screenshotBase64);
 
@@ -673,17 +727,35 @@ async function finishSetup(){
   if(!result.ok){
     b.textContent = "● Sync failed — check Apps Script deployment";
     b.classList.add("warn");
+    if (result.driveError) {
+      diagText.textContent = result.driveError;
+      diagBanner.classList.add("show");
+    }
   } else if (result.driveUrl) {
     b.textContent = `● Saved (${result.orderId}) to Sheets & Google Drive`;
   } else {
-    b.textContent = `● Saved (${result.orderId}) to Google Sheets`;
+    b.textContent = `● Saved (${result.orderId}) to Google Sheets only`;
+    b.classList.add("warn");
+    diagText.textContent = result.driveError || "Drive link was not returned (check DriveApp permissions in Apps Script).";
+    diagBanner.classList.add("show");
   }
 
+  // Enable and highlight the WhatsApp button once Drive upload finishes
   const waUrl = buildWhatsAppUrl(result.orderId, result.driveUrl);
-  $("waSendBtn").href = waUrl;
+  waBtn.href = waUrl;
+  waBtn.classList.remove("disabled");
+  waBtn.classList.add("ready");
+  waBtn.textContent = result.driveUrl
+    ? "Send Screenshot Link on WhatsApp ↗"
+    : "Send Order Summary on WhatsApp ↗";
+
   const popup = window.open(waUrl, "_blank");
   if (!popup || popup.closed || typeof popup.closed === "undefined") {
-    showToast("Tap 'Send Screenshot Link on WhatsApp' below");
+    waNote.textContent = result.driveUrl
+      ? "Drive link ready! Tap the green WhatsApp button above to send it."
+      : "Popup blocked on mobile — tap the green WhatsApp button above to send.";
+  } else {
+    waNote.textContent = "WhatsApp opened! You can also tap the green button anytime to resend.";
   }
 
   btn.disabled = false;
@@ -692,6 +764,7 @@ async function finishSetup(){
 
 function startNewOrder(){
   state.leadId = "OOTY003-NEW";
+  state.submissionKey = newSubmissionKey();
   state.customerName = "";
   state.whatsappNumber = "";
   state.category = "";
@@ -705,6 +778,7 @@ function startNewOrder(){
   $("gmailId").value = "";
   $("gmailPass").value = "";
   $("productInput").value = "";
+  $("driveErrorBanner").classList.remove("show");
   document.querySelectorAll(".cat").forEach(el => el.classList.remove("sel"));
   tplFrame.dataset.loadedKey = "";
   goToStep(1);
