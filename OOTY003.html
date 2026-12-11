@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 :root{
   --bg:#150503; --maroon:#811A0E; --rust:#AF2E0F; --terra:#C33D16; --orange:#DD5117; --clay:#CD7457;
@@ -103,7 +104,7 @@ input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(221,81,23,.22);
 .btn{
   position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;
   padding:14px 26px;border-radius:14px;border:none;font:inherit;font-weight:700;font-size:.97rem;cursor:pointer;
-  transition:transform .25s var(--ease),box-shadow .25s,background .25s;color:#fff;
+  transition:transform .25s var(--ease),box-shadow .25s,background .25s;color:#fff;text-decoration:none;
 }
 .btn:focus-visible,.theme-pill:focus-visible,.cat:focus-visible,.btn-plus:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .btn:disabled{opacity:.65;cursor:wait}
@@ -112,6 +113,8 @@ input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(221,81,23,.22);
 .btn-primary:active{transform:translateY(0) scale(.97)}
 .btn-primary::before{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .7s}
 .btn-primary:hover::before{left:130%}
+.btn-whatsapp{background:linear-gradient(135deg,#128C7E,#25D366);box-shadow:0 10px 26px rgba(37,211,102,.35)}
+.btn-whatsapp:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(37,211,102,.5)}
 .btn-secondary{background:rgba(205,116,87,.12);border:1px solid var(--line)}
 .btn-secondary:hover{background:rgba(205,116,87,.24);transform:translateX(-2px)}
 .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
@@ -202,6 +205,7 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
 }
 
 /* ---------- done ---------- */
+.capture-area{padding:14px;border-radius:20px;background:#1e0704}
 .badge{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;color:#a8f0c6;background:rgba(34,139,87,.22);border:1px solid rgba(168,240,198,.3);padding:5px 12px;border-radius:99px;margin-bottom:16px}
 .badge.warn{color:#ffcf99;background:rgba(200,120,30,.2);border-color:rgba(255,207,153,.3)}
 .check{width:84px;height:84px;margin-bottom:14px}
@@ -209,7 +213,7 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
 .check path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .6s .8s var(--ease) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 .summary{display:grid;gap:10px;padding:20px;border-radius:18px;border:1px solid var(--line);background:rgba(18,4,2,.65);font-size:.92rem}
-.row{display:flex;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid rgba(205,116,87,.15);animation:pop .5s var(--ease) both;animation-delay:calc(var(--i)*80ms + 900ms)}
+.row{display:flex;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid rgba(205,116,87,.15)}
 .row:last-child{border:0;padding:0}
 .row span:first-child{color:var(--clay);font-weight:700;flex-shrink:0}
 .row strong{text-align:right;word-break:break-word}
@@ -317,12 +321,17 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
   </section>
 
   <section class="step" id="step-6">
-    <svg class="check" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/><path d="M26 43l11 11 21-23"/></svg>
-    <div class="badge" id="syncStatusBadge">● Saved to Google Sheets</div>
-    <h1>Setup complete!</h1>
-    <p class="subtitle">Your details are recorded. Our team will set up your storefront shortly.</p>
-    <div class="summary" id="summaryBox"></div>
-    <div class="actions"><button class="btn btn-secondary" onclick="location.reload()">Start over</button></div>
+    <div class="capture-area" id="captureArea">
+      <svg class="check" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/><path d="M26 43l11 11 21-23"/></svg>
+      <div class="badge" id="syncStatusBadge">● Saving to Sheets &amp; Google Drive…</div>
+      <h1>Setup complete!</h1>
+      <p class="subtitle">Your details are recorded. Our team will set up your storefront shortly.</p>
+      <div class="summary" id="summaryBox"></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="startNewOrder()">Start over</button>
+      <a class="btn btn-whatsapp" id="waSendBtn" href="#" target="_blank" rel="noopener">Send Screenshot Link on WhatsApp ↗</a>
+    </div>
   </section>
 </main>
 
@@ -359,8 +368,19 @@ document.addEventListener("keydown", e => {
 });
 
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKodn5zebZVYngh-zJ8vqH0Jwd1377ZkVJ_2NqHsyJ5K0p37_PDXZ8KVoU7gvLlQ/exec";
+const ADMIN_WHATSAPP = "917019743880";
 
-const state = { vendorId:"OOTY003", currentStep:1, customerName:"", whatsappNumber:"", category:"", gmailId:"", gmailPassword:"", products:[], templateIndex:0 };
+const state = {
+  leadId: "OOTY003-NEW",
+  currentStep: 1,
+  customerName: "",
+  whatsappNumber: "",
+  category: "",
+  gmailId: "",
+  gmailPassword: "",
+  products: [],
+  templateIndex: 0
+};
 
 const CATEGORIES = [
   {name:"HOME APPLIANCES",icon:"🔌",folder:"HOME APPLIANCES"},
@@ -399,20 +419,84 @@ const STEPS = [{i:"👤",t:"Contact"},{i:"🏷️",t:"Category"},{i:"✉️",t:"
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-/* ---------- Google Sheets sync ---------- */
-async function syncToGoogleSheets(isComplete=false){
+/* ---------- Render Summary Rows ---------- */
+function renderSummaryRows(orderId){
+  const selectedLabel = `${state.category} — ${TEMPLATES[state.templateIndex].name}`;
+  const rows = [
+    ["Order ID", orderId],
+    ["Customer name", state.customerName],
+    ["WhatsApp", state.whatsappNumber],
+    ["Category", state.category],
+    ["Gmail ID", state.gmailId],
+    [`Products (${state.products.length})`, state.products.join(", ")],
+    ["Selected template", selectedLabel]
+  ];
+  $("summaryBox").innerHTML = rows.map(r => `<div class="row"><span>${r[0]}</span><strong>${esc(r[1])}</strong></div>`).join("");
+}
+
+/* ---------- Capture Step 6 Screenshot ---------- */
+async function captureSummaryScreenshot(){
+  const area = $("captureArea");
+  const circle = area.querySelector(".check circle");
+  const path = area.querySelector(".check path");
+  if(circle) circle.style.strokeDashoffset = "0";
+  if(path) path.style.strokeDashoffset = "0";
+
+  if(typeof html2canvas !== "function") return "";
+  const canvas = await html2canvas(area, {
+    backgroundColor: "#1e0704",
+    scale: 2,
+    useCORS: true,
+    logging: false
+  });
+  return canvas.toDataURL("image/png");
+}
+
+/* ---------- Sync Completed Order to Google Sheets & Drive ---------- */
+async function syncCompletedOrder(screenshotBase64){
   const tpl = TEMPLATES[state.templateIndex];
   const payload = {
     ...state,
-    leadId: state.vendorId,
     selectedTemplate: `${state.category || "Store"} — ${tpl.name}`,
     templateFile: `${getCategoryFolder()}/${tpl.file}`,
-    isComplete
+    isComplete: true,
+    screenshotBase64
   };
   try{
-    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
-    return true;
-  }catch(e){console.error("Failed to sync to Google Sheets:",e);return false;}
+    const res = await fetch(SCRIPT_URL,{
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if(data && data.orderId){
+      state.leadId = data.orderId;
+    }
+    return {
+      ok: data && data.status === "success",
+      orderId: (data && data.orderId) || state.leadId,
+      driveUrl: (data && data.driveUrl) || ""
+    };
+  }catch(e){
+    console.error("Failed to sync order:", e);
+    return { ok: false, orderId: state.leadId, driveUrl: "" };
+  }
+}
+
+function buildWhatsAppUrl(orderId, driveUrl){
+  const tpl = TEMPLATES[state.templateIndex];
+  const lines = [
+    `*New Storefront Order Completed!*`,
+    `• *Order ID:* ${orderId}`,
+    `• *Customer:* ${state.customerName}`,
+    `• *WhatsApp:* ${state.whatsappNumber}`,
+    `• *Category:* ${state.category}`,
+    `• *Gmail:* ${state.gmailId}`,
+    `• *Products (${state.products.length}):* ${state.products.join(", ")}`,
+    `• *Theme:* ${tpl.name}`,
+    driveUrl ? `\n📸 *Summary Screenshot (Google Drive):*\n${driveUrl}` : `\n📸 *Summary Screenshot saved to Google Drive.*`
+  ];
+  return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
 /* ---------- stepper ---------- */
@@ -470,11 +554,11 @@ function validateStep1(){
   if(!/^\d{8,15}$/.test(phone)) return fail("err-1","Enter a valid WhatsApp number (8–15 digits).","whatsappNumber");
   $("err-1").textContent="";
   state.customerName=name; state.whatsappNumber="+91"+phone;
-  goToStep(2); syncToGoogleSheets(false);
+  goToStep(2);
 }
 function validateStep2(){
   if(!state.category) return fail("err-2","Select one category to continue.");
-  $("err-2").textContent=""; goToStep(3); syncToGoogleSheets(false);
+  $("err-2").textContent=""; goToStep(3);
 }
 function openGmailSignup(){
   const w=520,h=680,l=window.screenX+(window.outerWidth-w)/2,t=window.screenY+(window.outerHeight-h)/2;
@@ -489,7 +573,7 @@ function validateStep3(){
   if(!g||!g.includes("@")) return fail("err-3","Enter your newly created Gmail ID.","gmailId");
   if(p.length<6) return fail("err-3","Enter the password (at least 6 characters).","gmailPass");
   $("err-3").textContent=""; state.gmailId=g; state.gmailPassword=p;
-  goToStep(4); syncToGoogleSheets(false);
+  goToStep(4);
 }
 
 /* ---------- products ---------- */
@@ -510,7 +594,7 @@ function renderProducts(onlyLast){
 function validateStep4(){
   if($("productInput").value.trim()){addProduct();return;}
   if(!state.products.length) return fail("err-4","Add at least one product before continuing.","productInput");
-  $("err-4").textContent=""; goToStep(5); syncToGoogleSheets(false);
+  $("err-4").textContent=""; goToStep(5);
 }
 
 /* ---------- live category-aware templates ---------- */
@@ -564,15 +648,58 @@ function renderTemplate(){
 
 /* ---------- finish ---------- */
 async function finishSetup(){
-  const btn=$("finishBtn"); btn.disabled=true; btn.textContent="Saving to sheet…";
-  const synced=await syncToGoogleSheets(true);
-  const selectedLabel = `${state.category} — ${TEMPLATES[state.templateIndex].name}`;
-  const rows=[["Vendor ID",state.vendorId],["Customer name",state.customerName],["WhatsApp",state.whatsappNumber],["Category",state.category],["Gmail ID",state.gmailId],[`Products (${state.products.length})`,state.products.join(", ")],["Selected template",selectedLabel]];
-  $("summaryBox").innerHTML=rows.map((r,i)=>`<div class="row" style="--i:${i}"><span>${r[0]}</span><strong>${esc(r[1])}</strong></div>`).join("");
-  const b=$("syncStatusBadge");
-  if(!synced){b.textContent="● Sync retry needed — check network";b.classList.add("warn");}
-  btn.disabled=false; btn.textContent="Select theme & finish ✓";
+  const btn = $("finishBtn");
+  btn.disabled = true;
+  btn.textContent = "Saving order & screenshot…";
+
+  const b = $("syncStatusBadge");
+  b.classList.remove("warn");
+  b.textContent = "● Generating order & saving screenshot…";
+
+  renderSummaryRows("Assigning Order ID…");
   goToStep(6);
+
+  await new Promise(r => setTimeout(r, 250));
+  const screenshotBase64 = await captureSummaryScreenshot();
+  const result = await syncCompletedOrder(screenshotBase64);
+
+  renderSummaryRows(result.orderId);
+
+  if(!result.ok){
+    b.textContent = "● Sync retry needed — check network";
+    b.classList.add("warn");
+  } else {
+    b.textContent = result.driveUrl
+      ? `● Saved (${result.orderId}) to Sheets & Google Drive`
+      : `● Saved (${result.orderId}) to Google Sheets`;
+  }
+
+  const waUrl = buildWhatsAppUrl(result.orderId, result.driveUrl);
+  $("waSendBtn").href = waUrl;
+  window.open(waUrl, "_blank");
+
+  btn.disabled = false;
+  btn.textContent = "Select theme & finish ✓";
+}
+
+function startNewOrder(){
+  state.leadId = "OOTY003-NEW";
+  state.customerName = "";
+  state.whatsappNumber = "";
+  state.category = "";
+  state.gmailId = "";
+  state.gmailPassword = "";
+  state.products = [];
+  state.templateIndex = 0;
+
+  $("customerName").value = "";
+  $("whatsappNumber").value = "";
+  $("gmailId").value = "";
+  $("gmailPass").value = "";
+  $("productInput").value = "";
+  document.querySelectorAll(".cat").forEach(el => el.classList.remove("sel"));
+  tplFrame.dataset.loadedKey = "";
+  goToStep(1);
 }
 
 /* ---------- keyboard ---------- */
@@ -585,7 +712,7 @@ window.addEventListener("keydown",e=>{
     else if(s===2) validateStep2();
     else if(s===3) a==="gmailId"?$("gmailPass").focus():validateStep3();
     else if(s===4) $("productInput").value.trim()?addProduct():validateStep4();
-    else if(s===5) finishSetup();
+    else if(s===5 && !$("finishBtn").disabled) finishSetup();
   }
   if(state.currentStep===5){
     if(e.key==="ArrowRight") changeTemplate(1);
