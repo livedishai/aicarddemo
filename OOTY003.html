@@ -436,20 +436,25 @@ function renderSummaryRows(orderId){
 
 /* ---------- Capture Step 6 Screenshot ---------- */
 async function captureSummaryScreenshot(){
-  const area = $("captureArea");
-  const circle = area.querySelector(".check circle");
-  const path = area.querySelector(".check path");
-  if(circle) circle.style.strokeDashoffset = "0";
-  if(path) path.style.strokeDashoffset = "0";
+  try {
+    const area = $("captureArea");
+    const circle = area.querySelector(".check circle");
+    const path = area.querySelector(".check path");
+    if(circle) circle.style.strokeDashoffset = "0";
+    if(path) path.style.strokeDashoffset = "0";
 
-  if(typeof html2canvas !== "function") return "";
-  const canvas = await html2canvas(area, {
-    backgroundColor: "#1e0704",
-    scale: 2,
-    useCORS: true,
-    logging: false
-  });
-  return canvas.toDataURL("image/png");
+    if(typeof html2canvas !== "function") return "";
+    const canvas = await html2canvas(area, {
+      backgroundColor: "#1e0704",
+      scale: 1.5,
+      useCORS: true,
+      logging: false
+    });
+    return canvas.toDataURL("image/png");
+  } catch (err) {
+    console.warn("Screenshot capture skipped:", err);
+    return "";
+  }
 }
 
 /* ---------- Sync Completed Order to Google Sheets & Drive ---------- */
@@ -666,17 +671,20 @@ async function finishSetup(){
   renderSummaryRows(result.orderId);
 
   if(!result.ok){
-    b.textContent = "● Sync retry needed — check network";
+    b.textContent = "● Sync failed — check Apps Script deployment";
     b.classList.add("warn");
+  } else if (result.driveUrl) {
+    b.textContent = `● Saved (${result.orderId}) to Sheets & Google Drive`;
   } else {
-    b.textContent = result.driveUrl
-      ? `● Saved (${result.orderId}) to Sheets & Google Drive`
-      : `● Saved (${result.orderId}) to Google Sheets`;
+    b.textContent = `● Saved (${result.orderId}) to Google Sheets`;
   }
 
   const waUrl = buildWhatsAppUrl(result.orderId, result.driveUrl);
   $("waSendBtn").href = waUrl;
-  window.open(waUrl, "_blank");
+  const popup = window.open(waUrl, "_blank");
+  if (!popup || popup.closed || typeof popup.closed === "undefined") {
+    showToast("Tap 'Send Screenshot Link on WhatsApp' below");
+  }
 
   btn.disabled = false;
   btn.textContent = "Select theme & finish ✓";
