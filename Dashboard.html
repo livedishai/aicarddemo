@@ -27,7 +27,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif}
 .b2{width:460px;height:460px;background:var(--orange);bottom:-180px;left:-140px;opacity:.28;animation-duration:25s}
 @keyframes drift{to{transform:translate(65px,45px) scale(1.15)}}
 
-.wrap{position:relative;z-index:2;max-width:1320px;margin:0 auto}
+.wrap{position:relative;z-index:2;max-width:1360px;margin:0 auto}
 
 /* Top bar */
 .topbar{
@@ -60,9 +60,13 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif}
   box-shadow:0 8px 22px rgba(195,61,22,.35);
 }
 .btn-primary:hover{box-shadow:0 12px 28px rgba(221,81,23,.5)}
+.btn-ok{
+  border:1px solid rgba(110,231,183,.4);background:rgba(16,185,129,.2);color:var(--ok);
+}
+.btn-ok:hover{background:rgba(16,185,129,.32)}
 
 /* KPI Grid */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
 .kpi{
   background:var(--glass);border:1px solid var(--line);border-radius:20px;
   padding:18px 20px;backdrop-filter:blur(14px);
@@ -129,11 +133,19 @@ tbody tr:last-child td{border-bottom:none}
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;font-weight:700;color:#ffbe9e;
   white-space:nowrap;
 }
-.status-chip{
-  display:inline-block;padding:4px 10px;border-radius:999px;font-size:.75rem;font-weight:700;white-space:nowrap;
+
+/* Interactive Status Select inside Table */
+.status-select{
+  padding:6px 11px;border-radius:999px;font-size:.76rem;font-weight:700;
+  cursor:pointer;outline:none;transition:all .2s var(--ease);
 }
-.st-done{background:rgba(16,185,129,.16);color:var(--ok);border:1px solid rgba(110,231,183,.3)}
-.st-pending{background:rgba(245,158,11,.16);color:var(--warn);border:1px solid rgba(251,191,36,.32)}
+.status-select.st-done{
+  background:rgba(16,185,129,.16);color:var(--ok);border:1px solid rgba(110,231,183,.38);
+}
+.status-select.st-pending{
+  background:rgba(245,158,11,.16);color:var(--warn);border:1px solid rgba(251,191,36,.38);
+}
+.status-select option{background:#1d0704;color:#fff6f3}
 
 .link-png{
   color:#93c5fd;font-weight:700;text-decoration:none;white-space:nowrap;
@@ -202,6 +214,16 @@ tbody tr:last-child td{border-bottom:none}
       <span>All vendor submissions</span>
     </div>
     <div class="kpi">
+      <small>Pending Setup</small>
+      <strong id="kpiPending" style="color:var(--warn)">0</strong>
+      <span>Awaiting storefront launch</span>
+    </div>
+    <div class="kpi">
+      <small>Setup Completed</small>
+      <strong id="kpiCompleted" style="color:var(--ok)">0</strong>
+      <span>Marked completed</span>
+    </div>
+    <div class="kpi">
       <small>Today (IST)</small>
       <strong id="kpiToday">0</strong>
       <span id="kpiDateLabel">2026-12-12</span>
@@ -210,11 +232,6 @@ tbody tr:last-child td{border-bottom:none}
       <small>Screenshots Saved</small>
       <strong id="kpiShots">0</strong>
       <span>Stored in Google Drive</span>
-    </div>
-    <div class="kpi">
-      <small>Active Vendors</small>
-      <strong id="kpiVendors">0</strong>
-      <span>Unique Lead ID prefixes</span>
     </div>
   </section>
 
@@ -231,6 +248,11 @@ tbody tr:last-child td{border-bottom:none}
 
   <section class="filters">
     <input class="search" id="searchInput" type="search" placeholder="Search Lead ID, customer, WhatsApp, email, product, or theme…" oninput="renderTable()" />
+    <select id="statusFilter" onchange="renderTable()">
+      <option value="ALL">All Fulfillment Status</option>
+      <option value="Pending Setup">Pending Setup</option>
+      <option value="Completed">Completed</option>
+    </select>
     <select id="vendorFilter" onchange="renderTable()">
       <option value="ALL">All Vendors</option>
     </select>
@@ -258,7 +280,7 @@ tbody tr:last-child td{border-bottom:none}
             <th>Products</th>
             <th>Selected Template</th>
             <th>Screenshot</th>
-            <th>Status</th>
+            <th>Fulfillment Status</th>
           </tr>
         </thead>
         <tbody id="ordersBody">
@@ -311,7 +333,14 @@ function getTodayIST(){
   }).format(new Date());
 }
 
+function normalizeFulfillment(rawVal){
+  const v = String(rawVal || "").trim();
+  if (/^(done|completed|live)$/i.test(v)) return "Completed";
+  return "Pending Setup";
+}
+
 function normalizeRow(obj){
+  const rawFulfillment = obj["Fulfillment Status"] || obj.fulfillmentStatus || obj["Col11"] || "";
   return {
     leadId: String(obj["Lead ID"] || obj["Order ID"] || obj.leadId || "").trim(),
     timestamp: String(obj["Timestamp (IST)"] || obj.timestamp || "").trim(),
@@ -324,7 +353,7 @@ function normalizeRow(obj){
     products: String(obj["Products"] || obj.products || "").trim(),
     template: String(obj["Selected Template"] || obj.selectedTemplate || "").trim(),
     screenshotLink: String(obj["Screenshot Link"] || obj.screenshotLink || "").trim(),
-    fulfillment: String(obj["Fulfillment Status"] || obj.fulfillmentStatus || "").trim()
+    fulfillment: normalizeFulfillment(rawFulfillment)
   };
 }
 
@@ -434,13 +463,15 @@ function renderKPIs(){
   const today = getTodayIST();
   const todayCount = allOrders.filter(o => o.timestamp.startsWith(today)).length;
   const shotCount = allOrders.filter(o => /^https?:\/\//i.test(o.screenshotLink)).length;
-  const vendorSet = new Set(allOrders.map(o => getVendorPrefix(o.leadId)));
+  const completedCount = allOrders.filter(o => o.fulfillment === "Completed").length;
+  const pendingCount = allOrders.length - completedCount;
 
   $("kpiTotal").textContent = allOrders.length;
+  $("kpiPending").textContent = pendingCount;
+  $("kpiCompleted").textContent = completedCount;
   $("kpiToday").textContent = todayCount;
   $("kpiDateLabel").textContent = today;
   $("kpiShots").textContent = shotCount;
-  $("kpiVendors").textContent = vendorSet.size;
 }
 
 function countMap(items){
@@ -480,18 +511,20 @@ function renderBreakdowns(){
 
 function getFilteredOrders(){
   const q = $("searchInput").value.trim().toLowerCase();
+  const st = $("statusFilter").value;
   const v = $("vendorFilter").value;
   const c = $("categoryFilter").value;
   const s = $("shotFilter").value;
 
   return allOrders.filter(o => {
+    if (st !== "ALL" && o.fulfillment !== st) return false;
     if (v !== "ALL" && getVendorPrefix(o.leadId) !== v) return false;
     if (c !== "ALL" && o.category !== c) return false;
     const hasShot = /^https?:\/\//i.test(o.screenshotLink);
     if (s === "HAS_SHOT" && !hasShot) return false;
     if (s === "NO_SHOT" && hasShot) return false;
     if (!q) return true;
-    const hay = `${o.leadId} ${o.customerName} ${o.whatsapp} ${o.category} ${o.gmailId} ${o.products} ${o.template}`.toLowerCase();
+    const hay = `${o.leadId} ${o.customerName} ${o.whatsapp} ${o.category} ${o.gmailId} ${o.products} ${o.template} ${o.fulfillment}`.toLowerCase();
     return hay.includes(q);
   });
 }
@@ -508,8 +541,7 @@ function renderTable(){
   tbody.innerHTML = filtered.map((o, idx) => {
     const origIdx = allOrders.indexOf(o);
     const hasShot = /^https?:\/\//i.test(o.screenshotLink);
-    const statusText = o.fulfillment || o.status || "Completed";
-    const isDone = /done|completed|live/i.test(statusText);
+    const isCompleted = o.fulfillment === "Completed";
     const passCell = showPasswords
       ? `<td><span class="muted">${esc(o.gmailPass || "—")}</span></td>`
       : "";
@@ -529,10 +561,59 @@ function renderTable(){
             ? `<a class="link-png" href="${esc(o.screenshotLink)}" target="_blank" rel="noopener">View PNG ↗</a>`
             : `<span class="muted">None</span>`}
         </td>
-        <td><span class="status-chip ${isDone ? "st-done" : "st-pending"}">${esc(statusText)}</span></td>
+        <td onclick="event.stopPropagation()">
+          <select
+            class="status-select ${isCompleted ? "st-done" : "st-pending"}"
+            aria-label="Fulfillment status for ${esc(o.leadId)}"
+            onchange="setFulfillmentStatus(${origIdx}, this.value)"
+          >
+            <option value="Pending Setup" ${!isCompleted ? "selected" : ""}>Pending Setup</option>
+            <option value="Completed" ${isCompleted ? "selected" : ""}>Completed</option>
+          </select>
+        </td>
       </tr>
     `;
   }).join("");
+}
+
+async function setFulfillmentStatus(index, nextStatus){
+  const order = allOrders[index];
+  if (!order) return;
+
+  const prevStatus = order.fulfillment;
+  order.fulfillment = nextStatus;
+  renderKPIs();
+  renderTable();
+  if ($("drawerBackdrop").classList.contains("open")) {
+    openDrawer(index);
+  }
+  $("lastUpdated").textContent = `Saving ${order.leadId} → ${nextStatus}…`;
+
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "updateStatus",
+        isComplete: true,
+        orderId: order.leadId,
+        fulfillmentStatus: nextStatus
+      })
+    });
+    const data = await res.json();
+    if (!data || data.status !== "success") {
+      throw new Error((data && data.message) || "Status update failed");
+    }
+    $("lastUpdated").textContent = `Updated ${order.leadId} → ${nextStatus}`;
+  } catch (err) {
+    order.fulfillment = prevStatus;
+    renderKPIs();
+    renderTable();
+    if ($("drawerBackdrop").classList.contains("open")) {
+      openDrawer(index);
+    }
+    $("lastUpdated").textContent = `Status sync failed: ${err.message}`;
+  }
 }
 
 function togglePasswords(){
@@ -559,6 +640,7 @@ function openDrawer(index){
 
   const rows = [
     ["Lead ID", o.leadId],
+    ["Fulfillment Status", o.fulfillment],
     ["Timestamp (IST)", o.timestamp],
     ["Customer Name", o.customerName],
     ["WhatsApp", o.whatsapp],
@@ -566,8 +648,7 @@ function openDrawer(index){
     ["Gmail ID", o.gmailId],
     ["Gmail Password", showPasswords ? (o.gmailPass || "—") : "Hidden (click Show Passwords)"],
     ["Products", o.products],
-    ["Selected Template", o.template],
-    ["Status", o.fulfillment || o.status]
+    ["Selected Template", o.template]
   ];
 
   $("drawerRows").innerHTML = rows.map(([k, v]) => `
@@ -575,10 +656,17 @@ function openDrawer(index){
   `).join("");
 
   const cleanPhone = o.whatsapp.replace(/\D/g, "");
-  const waText = encodeURIComponent(`Hi ${o.customerName || "there"}, update on your storefront order (${o.leadId}):`);
+  const waText = encodeURIComponent(`Hi ${o.customerName || "there"}, your storefront (${o.leadId}) is ready!`);
   const waHref = cleanPhone ? `https://wa.me/${cleanPhone}?text=${waText}` : `https://wa.me/${ADMIN_WHATSAPP}`;
 
-  let actionsHtml = `<a class="btn btn-primary" href="${waHref}" target="_blank" rel="noopener">Message Customer on WhatsApp ↗</a>`;
+  const toggleBtn = o.fulfillment === "Completed"
+    ? `<button class="btn" type="button" onclick="setFulfillmentStatus(${index}, 'Pending Setup')">Mark Pending Setup</button>`
+    : `<button class="btn btn-ok" type="button" onclick="setFulfillmentStatus(${index}, 'Completed')">✓ Mark Completed</button>`;
+
+  let actionsHtml = `
+    ${toggleBtn}
+    <a class="btn btn-primary" href="${waHref}" target="_blank" rel="noopener">Message Customer on WhatsApp ↗</a>
+  `;
   if (/^https?:\/\//i.test(o.screenshotLink)) {
     actionsHtml += `<a class="btn" href="${esc(o.screenshotLink)}" target="_blank" rel="noopener">Open Drive PNG ↗</a>`;
   }
