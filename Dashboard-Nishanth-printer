@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OOTY-NISHANTHPRINTER — Vendor Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#150503; --maroon:#811A0E; --rust:#AF2E0F; --terra:#C33D16; --orange:#DD5117; --clay:#CD7457;
+  --line:rgba(205,116,87,.28); --text:#fff6f3; --muted:#e3b8aa; --glass:rgba(34,10,6,.72);
+  --ok:#6ee7b7; --warn:#fbbf24; --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;background:var(--bg);color:var(--text);
+  font-family:Manrope,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:24px 18px 48px;overflow-x:hidden;
+}
+h1,h2,h3{font-family:Fraunces,Georgia,serif}
+
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(95px);opacity:.45;animation:drift 20s ease-in-out infinite alternate}
+.b1{width:540px;height:540px;background:var(--maroon);top:-160px;right:-140px}
+.b2{width:460px;height:460px;background:var(--orange);bottom:-180px;left:-140px;opacity:.28;animation-duration:25s}
+@keyframes drift{to{transform:translate(65px,45px) scale(1.15)}}
+
+.wrap{position:relative;z-index:2;max-width:1420px;margin:0 auto}
+
+/* Top bar */
+.topbar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;
+  background:var(--glass);border:1px solid var(--line);border-radius:24px;
+  padding:20px 24px;backdrop-filter:blur(16px);margin-bottom:20px;
+}
+.brand-sub{font-size:.78rem;font-weight:700;color:var(--clay);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.topbar h1{font-size:clamp(1.45rem,3vw,2rem);line-height:1.15}
+.topbar p{color:var(--muted);font-size:.88rem;margin-top:4px}
+
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pill-live{
+  display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;
+  background:rgba(16,185,129,.14);border:1px solid rgba(110,231,183,.35);
+  color:var(--ok);font-size:.8rem;font-weight:700;
+}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.85)}}
+
+.btn{
+  display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:12px;
+  border:1px solid var(--line);background:rgba(205,116,87,.14);color:var(--text);
+  font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;text-decoration:none;
+  transition:all .2s var(--ease);
+}
+.btn:hover{background:rgba(205,116,87,.26);transform:translateY(-1px)}
+.btn-primary{
+  border:none;background:linear-gradient(135deg,var(--terra),var(--orange));
+  box-shadow:0 8px 22px rgba(195,61,22,.35);
+}
+.btn-primary:hover{box-shadow:0 12px 28px rgba(221,81,23,.5)}
+.btn-ok{
+  border:1px solid rgba(110,231,183,.4);background:rgba(16,185,129,.2);color:var(--ok);
+}
+.btn-ok:hover{background:rgba(16,185,129,.32)}
+
+/* KPI Grid */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px;margin-bottom:20px}
+.kpi{
+  background:var(--glass);border:1px solid var(--line);border-radius:20px;
+  padding:18px 20px;backdrop-filter:blur(14px);
+}
+.kpi small{display:block;color:var(--clay);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.kpi strong{display:block;font-family:Fraunces,Georgia,serif;font-size:2rem;margin:6px 0 4px;line-height:1.1}
+.kpi span{font-size:.8rem;color:var(--muted)}
+
+/* Breakdown Strip */
+.breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:20px}
+.panel{
+  background:var(--glass);border:1px solid var(--line);border-radius:20px;
+  padding:18px 20px;backdrop-filter:blur(14px);
+}
+.panel h2{font-size:1.05rem;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.panel h2 span{font-family:Manrope,sans-serif;font-size:.76rem;color:var(--clay);font-weight:700}
+.bar-list{display:grid;gap:10px}
+.bar-item{display:grid;gap:5px}
+.bar-meta{display:flex;justify-content:space-between;font-size:.82rem;font-weight:600}
+.bar-meta b{color:var(--orange)}
+.track{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--rust),var(--orange));transition:width .45s var(--ease)}
+
+/* Filter Bar */
+.filters{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  background:var(--glass);border:1px solid var(--line);border-radius:18px;
+  padding:14px 16px;margin-bottom:16px;backdrop-filter:blur(14px);
+}
+.search{
+  flex:1 1 220px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(16,4,2,.75);color:var(--text);font:inherit;font-size:.9rem;outline:none;
+}
+.search:focus{border-color:var(--orange)}
+select{
+  padding:10px 13px;border-radius:12px;border:1px solid var(--line);
+  background:#1d0704;color:var(--text);font:inherit;font-size:.86rem;font-weight:600;outline:none;cursor:pointer;
+}
+select:focus{border-color:var(--orange)}
+
+/* Data Table */
+.table-card{
+  background:var(--glass);border:1px solid var(--line);border-radius:22px;
+  overflow:hidden;backdrop-filter:blur(16px);
+}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+thead th{
+  text-align:left;padding:13px 14px;background:rgba(255,255,255,.04);
+  color:var(--clay);font-size:.75rem;font-weight:800;text-transform:uppercase;
+  letter-spacing:.05em;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+tbody td{
+  padding:13px 14px;border-bottom:1px solid rgba(205,116,87,.14);
+  vertical-align:middle;color:var(--text);
+}
+tbody tr{transition:background .18s}
+tbody tr:hover{background:rgba(221,81,23,.09)}
+tbody tr:last-child td{border-bottom:none}
+
+.lead-tag{
+  display:inline-block;padding:4px 9px;border-radius:8px;
+  background:rgba(221,81,23,.18);border:1px solid rgba(221,81,23,.38);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;font-weight:700;color:#ffbe9e;
+  white-space:nowrap;
+}
+
+.status-select{
+  padding:6px 11px;border-radius:999px;font-size:.76rem;font-weight:700;
+  cursor:pointer;outline:none;transition:all .2s var(--ease);
+}
+.status-select.st-done{
+  background:rgba(16,185,129,.16);color:var(--ok);border:1px solid rgba(110,231,183,.38);
+}
+.status-select.st-pending{
+  background:rgba(245,158,11,.16);color:var(--warn);border:1px solid rgba(251,191,36,.38);
+}
+.status-select option{background:#1d0704;color:#fff6f3}
+
+.link-png{
+  color:#93c5fd;font-weight:700;text-decoration:none;white-space:nowrap;
+}
+.link-png:hover{text-decoration:underline}
+.muted{color:var(--muted);font-size:.8rem}
+.empty-state{text-align:center;padding:36px 18px;color:var(--muted)}
+
+/* Drawer */
+.drawer-backdrop{
+  position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.65);
+  display:none;justify-content:flex-end;backdrop-filter:blur(4px);
+}
+.drawer-backdrop.open{display:flex}
+.drawer{
+  width:100%;max-width:460px;height:100%;background:#1b0604;
+  border-left:1px solid var(--line);padding:24px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:14px;
+}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.close-btn{
+  width:36px;height:36px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.06);color:#fff;font-size:1.1rem;cursor:pointer;
+}
+.detail-box{
+  display:grid;gap:10px;padding:16px;border-radius:16px;
+  background:rgba(0,0,0,.35);border:1px solid var(--line);font-size:.88rem;
+}
+.detail-row{display:flex;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid rgba(205,116,87,.14)}
+.detail-row:last-child{border:none;padding-bottom:0}
+.detail-row span{color:var(--clay);font-weight:700;flex-shrink:0}
+.detail-row strong{text-align:right;word-break:break-word}
+.preview-img{
+  width:100%;border-radius:14px;border:1px solid var(--line);background:#120402;
+  max-height:280px;object-fit:contain;
+}
+
+@media(max-width:640px){
+  body{padding:14px 10px 40px}
+  .topbar{padding:16px}
+}
+</style>
+</head>
+<body>
+<div class="aurora"><div class="blob b1"></div><div class="blob b2"></div></div>
+
+<div class="wrap">
+  <header class="topbar">
+    <div>
+      <div class="brand-sub" id="vendorBadge">VENDOR PORTAL • OOTY-NISHANTHPRINTER</div>
+      <h1 id="portalHeading">OOTY-NISHANTHPRINTER — Customer Orders</h1>
+      <p id="lastUpdated">Connecting to live Google Sheet…</p>
+    </div>
+    <div class="controls">
+      <div class="pill-live"><span class="pulse"></span><span id="autoLabel">Auto-Sync: 30s</span></div>
+      <button class="btn" id="toggleAutoBtn" type="button" onclick="toggleAutoRefresh()">Pause Auto</button>
+      <button class="btn" id="togglePassBtn" type="button" onclick="togglePasswords()">Show Passwords</button>
+      <button class="btn btn-primary" type="button" onclick="loadDashboardData(true)">↻ Refresh Now</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi">
+      <small>My Customers</small>
+      <strong id="kpiTotal">0</strong>
+      <span id="kpiVendorSub">OOTY-NISHANTHPRINTER orders</span>
+    </div>
+    <div class="kpi">
+      <small>Payment Received</small>
+      <strong id="kpiPaid" style="color:var(--ok)">0</strong>
+      <span>Marked received</span>
+    </div>
+    <div class="kpi">
+      <small>Payment Not Received</small>
+      <strong id="kpiUnpaid" style="color:var(--warn)">0</strong>
+      <span>Awaiting payment</span>
+    </div>
+    <div class="kpi">
+      <small>Pending Setup</small>
+      <strong id="kpiPending" style="color:var(--warn)">0</strong>
+      <span>Awaiting storefront launch</span>
+    </div>
+    <div class="kpi">
+      <small>Setup Completed</small>
+      <strong id="kpiCompleted" style="color:var(--ok)">0</strong>
+      <span>Marked completed</span>
+    </div>
+    <div class="kpi">
+      <small>Today (IST)</small>
+      <strong id="kpiToday">0</strong>
+      <span id="kpiDateLabel">2026-12-12</span>
+    </div>
+  </section>
+
+  <section class="breakdown">
+    <div class="panel">
+      <h2>Lead IDs under Vendor <span id="vendorCountBadge">0 leads</span></h2>
+      <div class="bar-list" id="vendorBars"></div>
+    </div>
+    <div class="panel">
+      <h2>Orders by Category <span id="catCountBadge">0 categories</span></h2>
+      <div class="bar-list" id="categoryBars"></div>
+    </div>
+  </section>
+
+  <section class="filters">
+    <input class="search" id="searchInput" type="search" placeholder="Search Lead ID, customer, WhatsApp, email, product, or theme…" oninput="renderTable()" />
+    <select id="paymentFilter" onchange="renderTable()">
+      <option value="ALL">All Payments</option>
+      <option value="Not Received">Not Received</option>
+      <option value="Received">Received</option>
+    </select>
+    <select id="statusFilter" onchange="renderTable()">
+      <option value="ALL">All Fulfillment Status</option>
+      <option value="Pending Setup">Pending Setup</option>
+      <option value="Completed">Completed</option>
+    </select>
+    <select id="vendorFilter" onchange="renderTable()">
+      <option value="ALL">All Vendors</option>
+    </select>
+    <select id="categoryFilter" onchange="renderTable()">
+      <option value="ALL">All Categories</option>
+    </select>
+  </section>
+
+  <section class="table-card">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Lead ID</th>
+            <th>Timestamp (IST)</th>
+            <th>Customer</th>
+            <th>WhatsApp</th>
+            <th>Category</th>
+            <th id="passHeader" style="display:none">Password</th>
+            <th>Products</th>
+            <th>Selected Template</th>
+            <th>Screenshot</th>
+            <th>Payment</th>
+            <th>Fulfillment Status</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody">
+          <tr><td colspan="11" class="empty-state">Loading orders…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer(event)">
+  <aside class="drawer" onclick="event.stopPropagation()">
+    <div class="drawer-head">
+      <h3 id="drawerTitle">Order Details</h3>
+      <button class="close-btn" type="button" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="detail-box" id="drawerRows"></div>
+    <div id="drawerActions" style="display:flex;gap:10px;flex-wrap:wrap"></div>
+    <div id="drawerPreviewWrap"></div>
+  </aside>
+</div>
+
+<script>
+// Set LOCKED_VENDOR to "OOTY-NISHANTHPRINTER", "OOTY001", "OOTY002", etc. for a vendor-only dashboard.
+// Leave "" for an admin dashboard showing all vendors.
+const LOCKED_VENDOR = "OOTY-NISHANTHPRINTER";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKodn5zebZVYngh-zJ8vqH0Jwd1377ZkVJ_2NqHsyJ5K0p37_PDXZ8KVoU7gvLlQ/exec";
+const SPREADSHEET_ID = "1HKWGSUqbUdvaep7FgIDgnNC6xuX-xn_xCVC5nCGo2Yk";
+const ADMIN_WHATSAPP = "917019743880";
+
+const ACTIVE_VENDOR_LOCK = String(LOCKED_VENDOR || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+
+let allOrders = [];
+let showPasswords = false;
+let autoRefreshEnabled = true;
+let timerId = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+(function applyVendorBranding(){
+  if (ACTIVE_VENDOR_LOCK) {
+    document.title = `${ACTIVE_VENDOR_LOCK} — Vendor Dashboard`;
+    $("vendorBadge").textContent = `VENDOR PORTAL • ${ACTIVE_VENDOR_LOCK}`;
+    $("portalHeading").textContent = `${ACTIVE_VENDOR_LOCK} — Customer Orders`;
+    $("kpiVendorSub").textContent = `${ACTIVE_VENDOR_LOCK} customers only`;
+    $("vendorFilter").style.display = "none";
+    $("togglePassBtn").style.display = "none";
+  } else {
+    $("vendorBadge").textContent = "OOTY_ORDERS • ALL VENDORS VIEW";
+    $("portalHeading").textContent = "Storefront Setup Dashboard";
+    $("kpiVendorSub").textContent = "All vendor submissions";
+  }
+})();
+
+function getVendorPrefix(leadId){
+  const clean = String(leadId || "").trim().toUpperCase();
+  if (!clean) return "UNKNOWN";
+  return clean.replace(/-\d+$/, "");
+}
+
+function belongsToLockedVendor(order){
+  if (!ACTIVE_VENDOR_LOCK) return true;
+  const prefix = getVendorPrefix(order.leadId);
+  return prefix === ACTIVE_VENDOR_LOCK || String(order.leadId || "").trim().toUpperCase().startsWith(ACTIVE_VENDOR_LOCK + "-");
+}
+
+function getTodayIST(){
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date());
+}
+
+function normalizeFulfillment(rawVal){
+  const v = String(rawVal || "").trim();
+  if (/^(done|completed|live)$/i.test(v)) return "Completed";
+  return "Pending Setup";
+}
+
+function normalizePayment(rawVal){
+  const v = String(rawVal || "").trim();
+  if (/^(received|paid)$/i.test(v)) return "Received";
+  return "Not Received";
+}
+
+function normalizeRow(obj){
+  const rawFulfillment = obj["Fulfillment Status"] || obj.fulfillmentStatus || obj["Col11"] || "";
+  const rawPayment = obj["Payment Status"] || obj.paymentStatus || obj["Col13"] || "";
+  return {
+    leadId: String(obj["Lead ID"] || obj["Order ID"] || obj.leadId || "").trim(),
+    timestamp: String(obj["Timestamp (IST)"] || obj.timestamp || "").trim(),
+    status: String(obj["Status"] || obj.status || "Completed").trim(),
+    customerName: String(obj["Customer Name"] || obj.customerName || "").trim(),
+    whatsapp: String(obj["WhatsApp Number"] || obj.whatsappNumber || "").trim(),
+    category: String(obj["Category"] || obj.category || "").trim(),
+    gmailId: String(obj["Gmail ID"] || obj.gmailId || "").trim(),
+    gmailPass: String(obj["Gmail Password"] || obj.gmailPassword || "").trim(),
+    products: String(obj["Products"] || obj.products || "").trim(),
+    template: String(obj["Selected Template"] || obj.selectedTemplate || "").trim(),
+    screenshotLink: String(obj["Screenshot Link"] || obj.screenshotLink || "").trim(),
+    fulfillment: normalizeFulfillment(rawFulfillment),
+    payment: normalizePayment(rawPayment)
+  };
+}
+
+async function fetchViaScript(){
+  const vendorQuery = ACTIVE_VENDOR_LOCK ? `&vendor=${encodeURIComponent(ACTIVE_VENDOR_LOCK)}` : "";
+  const res = await fetch(`${SCRIPT_URL}?format=json${vendorQuery}`, { method: "GET", cache: "no-store" });
+  const data = await res.json();
+  if (!data || !data.ok || !Array.isArray(data.orders)) {
+    throw new Error((data && data.error) || "Apps Script JSON response invalid");
+  }
+  return data.orders
+    .map(normalizeRow)
+    .filter(r => (r.leadId || r.customerName) && belongsToLockedVendor(r));
+}
+
+function fetchViaGviz(){
+  return new Promise((resolve, reject) => {
+    const cbName = "gvizCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const script = document.createElement("script");
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error("Sheet feed timed out"));
+    }, 8000);
+
+    function cleanup(){
+      clearTimeout(timeout);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = function(resp){
+      cleanup();
+      if (!resp || !resp.table) {
+        reject(new Error("Invalid sheet response"));
+        return;
+      }
+      const cols = resp.table.cols.map(c => (c.label || "").trim());
+      const rows = (resp.table.rows || []).map(r => {
+        const item = {};
+        (r.c || []).forEach((cell, idx) => {
+          const key = cols[idx] || `Col${idx}`;
+          item[key] = cell ? (cell.f ?? cell.v ?? "") : "";
+        });
+        return normalizeRow(item);
+      }).filter(r => (r.leadId || r.customerName) && belongsToLockedVendor(r));
+      resolve(rows);
+    };
+
+    script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?gid=0&tqx=responseHandler:${cbName}`;
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("Could not load Google Sheet feed"));
+    };
+    document.body.appendChild(script);
+  });
+}
+
+async function loadDashboardData(manual = false){
+  try {
+    if (manual) $("lastUpdated").textContent = "Refreshing live orders…";
+    let rows = [];
+    try {
+      rows = await fetchViaScript();
+    } catch (_scriptErr) {
+      rows = await fetchViaGviz();
+    }
+
+    allOrders = rows.slice().reverse();
+
+    populateFilters();
+    renderKPIs();
+    renderBreakdowns();
+    renderTable();
+
+    const nowIST = new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      dateStyle: "medium",
+      timeStyle: "medium"
+    }).format(new Date());
+    $("lastUpdated").textContent = `Live synced • Last updated: ${nowIST} IST`;
+  } catch (err) {
+    $("lastUpdated").textContent = `Sync notice: ${err.message}`;
+    if (!allOrders.length) {
+      $("ordersBody").innerHTML = `<tr><td colspan="11" class="empty-state">${esc(err.message)}</td></tr>`;
+    }
+  }
+}
+
+function populateFilters(){
+  const vSel = $("vendorFilter");
+  const cSel = $("categoryFilter");
+  const prevV = vSel.value;
+  const prevC = cSel.value;
+
+  const vendors = [...new Set(allOrders.map(o => getVendorPrefix(o.leadId)))].sort();
+  const categories = [...new Set(allOrders.map(o => o.category).filter(Boolean))].sort();
+
+  vSel.innerHTML = `<option value="ALL">All Vendors (${vendors.length})</option>` +
+    vendors.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  cSel.innerHTML = `<option value="ALL">All Categories (${categories.length})</option>` +
+    categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+
+  if ([...vSel.options].some(o => o.value === prevV)) vSel.value = prevV;
+  if ([...cSel.options].some(o => o.value === prevC)) cSel.value = prevC;
+}
+
+function renderKPIs(){
+  const today = getTodayIST();
+  const todayCount = allOrders.filter(o => o.timestamp.startsWith(today)).length;
+  const completedCount = allOrders.filter(o => o.fulfillment === "Completed").length;
+  const pendingCount = allOrders.length - completedCount;
+  const paidCount = allOrders.filter(o => o.payment === "Received").length;
+  const unpaidCount = allOrders.length - paidCount;
+
+  $("kpiTotal").textContent = allOrders.length;
+  $("kpiPaid").textContent = paidCount;
+  $("kpiUnpaid").textContent = unpaidCount;
+  $("kpiPending").textContent = pendingCount;
+  $("kpiCompleted").textContent = completedCount;
+  $("kpiToday").textContent = todayCount;
+  $("kpiDateLabel").textContent = today;
+}
+
+function countMap(items){
+  const map = new Map();
+  items.forEach(k => {
+    const key = k || "Unspecified";
+    map.set(key, (map.get(key) || 0) + 1);
+  });
+  return [...map.entries()].sort((a, b) => b[1] - a[1]);
+}
+
+function renderBarGroup(containerId, entries, maxVal){
+  const el = $(containerId);
+  if (!entries.length) {
+    el.innerHTML = `<div class="muted">No orders yet for this view</div>`;
+    return;
+  }
+  el.innerHTML = entries.map(([label, count]) => {
+    const pct = maxVal ? Math.max(8, Math.round((count / maxVal) * 100)) : 0;
+    return `
+      <div class="bar-item">
+        <div class="bar-meta"><span>${esc(label)}</span><b>${count}</b></div>
+        <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderBreakdowns(){
+  const leftEntries = ACTIVE_VENDOR_LOCK
+    ? countMap(allOrders.map(o => o.leadId))
+    : countMap(allOrders.map(o => getVendorPrefix(o.leadId)));
+  const catEntries = countMap(allOrders.map(o => o.category));
+
+  $("vendorCountBadge").textContent = ACTIVE_VENDOR_LOCK
+    ? `${leftEntries.length} leads`
+    : `${leftEntries.length} groups`;
+  $("catCountBadge").textContent = `${catEntries.length} categories`;
+
+  renderBarGroup("vendorBars", leftEntries, leftEntries[0]?.[1] || 1);
+  renderBarGroup("categoryBars", catEntries, catEntries[0]?.[1] || 1);
+}
+
+function getFilteredOrders(){
+  const q = $("searchInput").value.trim().toLowerCase();
+  const pay = $("paymentFilter").value;
+  const st = $("statusFilter").value;
+  const v = ACTIVE_VENDOR_LOCK ? "ALL" : $("vendorFilter").value;
+  const c = $("categoryFilter").value;
+
+  return allOrders.filter(o => {
+    if (!belongsToLockedVendor(o)) return false;
+    if (pay !== "ALL" && o.payment !== pay) return false;
+    if (st !== "ALL" && o.fulfillment !== st) return false;
+    if (v !== "ALL" && getVendorPrefix(o.leadId) !== v) return false;
+    if (c !== "ALL" && o.category !== c) return false;
+    if (!q) return true;
+    const hay = `${o.leadId} ${o.customerName} ${o.whatsapp} ${o.category} ${o.gmailId} ${o.products} ${o.template} ${o.payment} ${o.fulfillment}`.toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+function renderTable(){
+  const filtered = getFilteredOrders();
+  const tbody = $("ordersBody");
+
+  if (!filtered.length) {
+    const emptyMsg = ACTIVE_VENDOR_LOCK
+      ? `No customer orders found for ${ACTIVE_VENDOR_LOCK}.`
+      : "No matching orders found.";
+    tbody.innerHTML = `<tr><td colspan="11" class="empty-state">${esc(emptyMsg)}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((o, idx) => {
+    const origIdx = allOrders.indexOf(o);
+    const hasShot = /^https?:\/\//i.test(o.screenshotLink);
+    const isCompleted = o.fulfillment === "Completed";
+    const isReceived = o.payment === "Received";
+    const passCell = (!ACTIVE_VENDOR_LOCK && showPasswords)
+      ? `<td><span class="muted">${esc(o.gmailPass || "—")}</span></td>`
+      : "";
+
+    return `
+      <tr onclick="openDrawer(${origIdx})" style="cursor:pointer">
+        <td><span class="lead-tag">${esc(o.leadId || `#${idx + 1}`)}</span></td>
+        <td class="muted" style="white-space:nowrap">${esc(o.timestamp)}</td>
+        <td><strong>${esc(o.customerName || "—")}</strong></td>
+        <td style="white-space:nowrap">${esc(o.whatsapp || "—")}</td>
+        <td>${esc(o.category || "—")}</td>
+        ${passCell}
+        <td>${esc(o.products || "—")}</td>
+        <td>${esc(o.template || "—")}</td>
+        <td onclick="event.stopPropagation()">
+          ${hasShot
+            ? `<a class="link-png" href="${esc(o.screenshotLink)}" target="_blank" rel="noopener">View PNG ↗</a>`
+            : `<span class="muted">None</span>`}
+        </td>
+        <td onclick="event.stopPropagation()">
+          <select
+            class="status-select ${isReceived ? "st-done" : "st-pending"}"
+            aria-label="Payment status for ${esc(o.leadId)}"
+            onchange="setPaymentStatus(${origIdx}, this.value)"
+          >
+            <option value="Not Received" ${!isReceived ? "selected" : ""}>Not Received</option>
+            <option value="Received" ${isReceived ? "selected" : ""}>Received</option>
+          </select>
+        </td>
+        <td onclick="event.stopPropagation()">
+          <select
+            class="status-select ${isCompleted ? "st-done" : "st-pending"}"
+            aria-label="Fulfillment status for ${esc(o.leadId)}"
+            onchange="setFulfillmentStatus(${origIdx}, this.value)"
+          >
+            <option value="Pending Setup" ${!isCompleted ? "selected" : ""}>Pending Setup</option>
+            <option value="Completed" ${isCompleted ? "selected" : ""}>Completed</option>
+          </select>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+async function setPaymentStatus(index, nextPayment){
+  const order = allOrders[index];
+  if (!order) return;
+
+  const prevPayment = order.payment;
+  order.payment = nextPayment;
+  renderKPIs();
+  renderTable();
+  if ($("drawerBackdrop").classList.contains("open")) {
+    openDrawer(index);
+  }
+  $("lastUpdated").textContent = `Saving payment for ${order.leadId} → ${nextPayment}…`;
+
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "updatePayment",
+        isComplete: true,
+        orderId: order.leadId,
+        paymentStatus: nextPayment
+      })
+    });
+    const data = await res.json();
+    if (!data || data.status !== "success") {
+      throw new Error((data && data.message) || "Payment update failed");
+    }
+    $("lastUpdated").textContent = `Payment updated for ${order.leadId} → ${nextPayment}`;
+  } catch (err) {
+    order.payment = prevPayment;
+    renderKPIs();
+    renderTable();
+    if ($("drawerBackdrop").classList.contains("open")) {
+      openDrawer(index);
+    }
+    $("lastUpdated").textContent = `Payment sync failed: ${err.message}`;
+  }
+}
+
+async function setFulfillmentStatus(index, nextStatus){
+  const order = allOrders[index];
+  if (!order) return;
+
+  const prevStatus = order.fulfillment;
+  order.fulfillment = nextStatus;
+  renderKPIs();
+  renderTable();
+  if ($("drawerBackdrop").classList.contains("open")) {
+    openDrawer(index);
+  }
+  $("lastUpdated").textContent = `Saving ${order.leadId} → ${nextStatus}…`;
+
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "updateStatus",
+        isComplete: true,
+        orderId: order.leadId,
+        fulfillmentStatus: nextStatus
+      })
+    });
+    const data = await res.json();
+    if (!data || data.status !== "success") {
+      throw new Error((data && data.message) || "Status update failed");
+    }
+    $("lastUpdated").textContent = `Updated ${order.leadId} → ${nextStatus}`;
+  } catch (err) {
+    order.fulfillment = prevStatus;
+    renderKPIs();
+    renderTable();
+    if ($("drawerBackdrop").classList.contains("open")) {
+      openDrawer(index);
+    }
+    $("lastUpdated").textContent = `Status sync failed: ${err.message}`;
+  }
+}
+
+function togglePasswords(){
+  if (ACTIVE_VENDOR_LOCK) return;
+  showPasswords = !showPasswords;
+  $("passHeader").style.display = showPasswords ? "" : "none";
+  $("togglePassBtn").textContent = showPasswords ? "Hide Passwords" : "Show Passwords";
+  renderTable();
+}
+
+function toggleAutoRefresh(){
+  autoRefreshEnabled = !autoRefreshEnabled;
+  $("autoLabel").textContent = autoRefreshEnabled ? "Auto-Sync: 30s" : "Auto-Sync: Paused";
+  $("toggleAutoBtn").textContent = autoRefreshEnabled ? "Pause Auto" : "Resume Auto";
+  clearInterval(timerId);
+  if (autoRefreshEnabled) {
+    timerId = setInterval(() => loadDashboardData(false), 30000);
+  }
+}
+
+function openDrawer(index){
+  const o = allOrders[index];
+  if (!o) return;
+  $("drawerTitle").textContent = o.leadId || "Order Details";
+
+  const rows = [
+    ["Lead ID", o.leadId],
+    ["Payment Status", o.payment],
+    ["Fulfillment Status", o.fulfillment],
+    ["Timestamp (IST)", o.timestamp],
+    ["Customer Name", o.customerName],
+    ["WhatsApp", o.whatsapp],
+    ["Category", o.category],
+    ["Gmail ID", o.gmailId],
+    ...(ACTIVE_VENDOR_LOCK ? [] : [["Gmail Password", showPasswords ? (o.gmailPass || "—") : "Hidden (click Show Passwords)"]]),
+    ["Products", o.products],
+    ["Selected Template", o.template]
+  ];
+
+  $("drawerRows").innerHTML = rows.map(([k, v]) => `
+    <div class="detail-row"><span>${esc(k)}</span><strong>${esc(v || "—")}</strong></div>
+  `).join("");
+
+  const cleanPhone = o.whatsapp.replace(/\D/g, "");
+  const waText = encodeURIComponent(`Hi ${o.customerName || "there"}, your storefront (${o.leadId}) is ready!`);
+  const waHref = cleanPhone ? `https://wa.me/${cleanPhone}?text=${waText}` : `https://wa.me/${ADMIN_WHATSAPP}`;
+
+  const payToggleBtn = o.payment === "Received"
+    ? `<button class="btn" type="button" onclick="setPaymentStatus(${index}, 'Not Received')">Mark Payment Not Received</button>`
+    : `<button class="btn btn-ok" type="button" onclick="setPaymentStatus(${index}, 'Received')">✓ Mark Payment Received</button>`;
+
+  const statusToggleBtn = o.fulfillment === "Completed"
+    ? `<button class="btn" type="button" onclick="setFulfillmentStatus(${index}, 'Pending Setup')">Mark Pending Setup</button>`
+    : `<button class="btn btn-ok" type="button" onclick="setFulfillmentStatus(${index}, 'Completed')">✓ Mark Completed</button>`;
+
+  let actionsHtml = `
+    ${payToggleBtn}
+    ${statusToggleBtn}
+    <a class="btn btn-primary" href="${waHref}" target="_blank" rel="noopener">Message Customer on WhatsApp ↗</a>
+  `;
+  if (/^https?:\/\//i.test(o.screenshotLink)) {
+    actionsHtml += `<a class="btn" href="${esc(o.screenshotLink)}" target="_blank" rel="noopener">Open Drive PNG ↗</a>`;
+  }
+  $("drawerActions").innerHTML = actionsHtml;
+
+  const match = o.screenshotLink.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (match && match[1]) {
+    const thumbUrl = `https://drive.google.com/thumbnail?id=${match[1]}&sz=w800`;
+    $("drawerPreviewWrap").innerHTML = `<img class="preview-img" src="${thumbUrl}" alt="Order screenshot preview" />`;
+  } else {
+    $("drawerPreviewWrap").innerHTML = "";
+  }
+
+  $("drawerBackdrop").classList.add("open");
+}
+
+function closeDrawer(e){
+  if (e && e.target !== $("drawerBackdrop")) return;
+  $("drawerBackdrop").classList.remove("open");
+}
+
+loadDashboardData(true);
+timerId = setInterval(() => loadDashboardData(false), 30000);
+</script>
+</body>
+</html>
