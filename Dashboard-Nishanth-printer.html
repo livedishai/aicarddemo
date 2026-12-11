@@ -9,182 +9,250 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#150503; --maroon:#811A0E; --rust:#AF2E0F; --terra:#C33D16; --orange:#DD5117; --clay:#CD7457;
-  --line:rgba(205,116,87,.28); --text:#fff6f3; --muted:#e3b8aa; --glass:rgba(34,10,6,.72);
-  --ok:#6ee7b7; --warn:#fbbf24; --ease:cubic-bezier(.22,1,.36,1);
+  --bg:#0b0806;
+  --surface:rgba(24,18,13,.76);
+  --surface-2:rgba(36,27,19,.86);
+  --gold:#d4af37;
+  --gold-soft:rgba(212,175,55,.28);
+  --gold-glow:rgba(212,175,55,.16);
+  --text:#fdfaf2;
+  --muted:#cbbd9b;
+  --ok:#6ee7b7;
+  --ok-bg:rgba(16,185,129,.16);
+  --ok-line:rgba(110,231,183,.38);
+  --warn:#fbbf24;
+  --warn-bg:rgba(245,158,11,.16);
+  --warn-line:rgba(251,191,36,.38);
+  --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-tap-highlight-color:transparent}
 body{
-  min-height:100vh;background:var(--bg);color:var(--text);
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
   font-family:Manrope,-apple-system,"Segoe UI",Roboto,sans-serif;
-  padding:24px 18px 48px;overflow-x:hidden;
+  padding:20px 16px 56px;
+  overflow-x:hidden;
 }
 h1,h2,h3{font-family:Fraunces,Georgia,serif}
 
+/* Ambient gold & amber glow */
 .aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.blob{position:absolute;border-radius:50%;filter:blur(95px);opacity:.45;animation:drift 20s ease-in-out infinite alternate}
-.b1{width:540px;height:540px;background:var(--maroon);top:-160px;right:-140px}
-.b2{width:460px;height:460px;background:var(--orange);bottom:-180px;left:-140px;opacity:.28;animation-duration:25s}
-@keyframes drift{to{transform:translate(65px,45px) scale(1.15)}}
+.blob{position:absolute;border-radius:50%;filter:blur(105px);animation:drift 22s ease-in-out infinite alternate}
+.b1{width:520px;height:520px;background:rgba(212,175,55,.16);top:-160px;right:-140px}
+.b2{width:460px;height:460px;background:rgba(146,64,14,.22);bottom:-180px;left:-140px;animation-duration:28s}
+@keyframes drift{to{transform:translate(55px,40px) scale(1.14)}}
 
-.wrap{position:relative;z-index:2;max-width:1420px;margin:0 auto}
+.wrap{position:relative;z-index:2;max-width:1400px;margin:0 auto}
 
-/* Top bar */
+/* Top Header */
 .topbar{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;
-  background:var(--glass);border:1px solid var(--line);border-radius:24px;
-  padding:20px 24px;backdrop-filter:blur(16px);margin-bottom:20px;
+  background:var(--surface);border:1px solid var(--gold-soft);border-radius:24px;
+  padding:20px 24px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
+  margin-bottom:18px;
 }
-.brand-sub{font-size:.78rem;font-weight:700;color:var(--clay);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
-.topbar h1{font-size:clamp(1.45rem,3vw,2rem);line-height:1.15}
-.topbar p{color:var(--muted);font-size:.88rem;margin-top:4px}
+.brand-sub{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.74rem;font-weight:800;color:var(--gold);letter-spacing:.08em;
+  text-transform:uppercase;margin-bottom:5px;
+}
+.topbar h1{font-size:clamp(1.35rem,3.4vw,2rem);line-height:1.15;letter-spacing:-.02em}
+.topbar p{color:var(--muted);font-size:.86rem;margin-top:5px}
 
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .pill-live{
   display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;
-  background:rgba(16,185,129,.14);border:1px solid rgba(110,231,183,.35);
-  color:var(--ok);font-size:.8rem;font-weight:700;
+  background:var(--ok-bg);border:1px solid var(--ok-line);
+  color:var(--ok);font-size:.78rem;font-weight:700;white-space:nowrap;
 }
 .pulse{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 1.8s infinite}
 @keyframes pulse{50%{opacity:.35;transform:scale(.85)}}
 
 .btn{
-  display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:12px;
-  border:1px solid var(--line);background:rgba(205,116,87,.14);color:var(--text);
-  font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;text-decoration:none;
-  transition:all .2s var(--ease);
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 15px;min-height:40px;border-radius:12px;
+  border:1px solid var(--gold-soft);background:rgba(212,175,55,.09);color:var(--text);
+  font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;text-decoration:none;
+  transition:all .2s var(--ease);white-space:nowrap;
 }
-.btn:hover{background:rgba(205,116,87,.26);transform:translateY(-1px)}
-.btn-primary{
-  border:none;background:linear-gradient(135deg,var(--terra),var(--orange));
-  box-shadow:0 8px 22px rgba(195,61,22,.35);
+.btn:hover{background:rgba(212,175,55,.2);border-color:var(--gold);transform:translateY(-1px)}
+.btn:active{transform:scale(.98)}
+.btn-gold{
+  border:1px solid rgba(255,244,196,.35);
+  background:linear-gradient(135deg,#b88b1e,#e5be4b);
+  color:#140e04;font-weight:800;
+  box-shadow:0 8px 22px rgba(212,175,55,.28);
 }
-.btn-primary:hover{box-shadow:0 12px 28px rgba(221,81,23,.5)}
+.btn-gold:hover{box-shadow:0 12px 28px rgba(212,175,55,.42)}
 .btn-ok{
-  border:1px solid rgba(110,231,183,.4);background:rgba(16,185,129,.2);color:var(--ok);
+  border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok);
 }
-.btn-ok:hover{background:rgba(16,185,129,.32)}
+.btn-ok:hover{background:rgba(16,185,129,.28)}
 
 /* KPI Grid */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px;margin-bottom:20px}
-.kpi{
-  background:var(--glass);border:1px solid var(--line);border-radius:20px;
-  padding:18px 20px;backdrop-filter:blur(14px);
+.kpis{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:18px;
 }
-.kpi small{display:block;color:var(--clay);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-.kpi strong{display:block;font-family:Fraunces,Georgia,serif;font-size:2rem;margin:6px 0 4px;line-height:1.1}
-.kpi span{font-size:.8rem;color:var(--muted)}
+.kpi{
+  background:var(--surface);border:1px solid var(--gold-soft);border-radius:20px;
+  padding:16px 18px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.kpi small{display:block;color:var(--gold);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.kpi strong{display:block;font-family:Fraunces,Georgia,serif;font-size:1.85rem;margin:6px 0 3px;line-height:1.1}
+.kpi span{font-size:.78rem;color:var(--muted)}
 
 /* Breakdown Strip */
-.breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:20px}
+.breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .panel{
-  background:var(--glass);border:1px solid var(--line);border-radius:20px;
-  padding:18px 20px;backdrop-filter:blur(14px);
+  background:var(--surface);border:1px solid var(--gold-soft);border-radius:20px;
+  padding:18px 20px;backdrop-filter:blur(16px);
 }
-.panel h2{font-size:1.05rem;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
-.panel h2 span{font-family:Manrope,sans-serif;font-size:.76rem;color:var(--clay);font-weight:700}
+.panel h2{font-size:1.02rem;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel h2 span{font-family:Manrope,sans-serif;font-size:.74rem;color:var(--gold);font-weight:700}
 .bar-list{display:grid;gap:10px}
 .bar-item{display:grid;gap:5px}
-.bar-meta{display:flex;justify-content:space-between;font-size:.82rem;font-weight:600}
-.bar-meta b{color:var(--orange)}
-.track{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
-.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--rust),var(--orange));transition:width .45s var(--ease)}
+.bar-meta{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;font-weight:600}
+.bar-meta b{color:var(--gold)}
+.track{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#a67c1e,var(--gold));transition:width .45s var(--ease)}
 
 /* Filter Bar */
 .filters{
   display:flex;flex-wrap:wrap;gap:10px;align-items:center;
-  background:var(--glass);border:1px solid var(--line);border-radius:18px;
-  padding:14px 16px;margin-bottom:16px;backdrop-filter:blur(14px);
+  background:var(--surface);border:1px solid var(--gold-soft);border-radius:18px;
+  padding:14px 16px;margin-bottom:16px;backdrop-filter:blur(16px);
 }
 .search{
-  flex:1 1 220px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);
-  background:rgba(16,4,2,.75);color:var(--text);font:inherit;font-size:.9rem;outline:none;
+  flex:1 1 230px;min-height:42px;padding:10px 14px;border-radius:12px;
+  border:1px solid var(--gold-soft);background:rgba(12,9,6,.82);color:var(--text);
+  font:inherit;font-size:.9rem;outline:none;
 }
-.search:focus{border-color:var(--orange)}
+.search:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow)}
 select{
-  padding:10px 13px;border-radius:12px;border:1px solid var(--line);
-  background:#1d0704;color:var(--text);font:inherit;font-size:.86rem;font-weight:600;outline:none;cursor:pointer;
+  min-height:42px;padding:10px 13px;border-radius:12px;border:1px solid var(--gold-soft);
+  background:#15100b;color:var(--text);font:inherit;font-size:.84rem;font-weight:600;
+  outline:none;cursor:pointer;
 }
-select:focus{border-color:var(--orange)}
+select:focus{border-color:var(--gold)}
 
-/* Data Table */
+/* Desktop Table */
 .table-card{
-  background:var(--glass);border:1px solid var(--line);border-radius:22px;
-  overflow:hidden;backdrop-filter:blur(16px);
+  background:var(--surface);border:1px solid var(--gold-soft);border-radius:22px;
+  overflow:hidden;backdrop-filter:blur(18px);
 }
 .table-scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:.86rem}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
 thead th{
-  text-align:left;padding:13px 14px;background:rgba(255,255,255,.04);
-  color:var(--clay);font-size:.75rem;font-weight:800;text-transform:uppercase;
-  letter-spacing:.05em;border-bottom:1px solid var(--line);white-space:nowrap;
+  text-align:left;padding:13px 14px;background:rgba(212,175,55,.08);
+  color:var(--gold);font-size:.72rem;font-weight:800;text-transform:uppercase;
+  letter-spacing:.06em;border-bottom:1px solid var(--gold-soft);white-space:nowrap;
 }
 tbody td{
-  padding:13px 14px;border-bottom:1px solid rgba(205,116,87,.14);
+  padding:13px 14px;border-bottom:1px solid rgba(212,175,55,.12);
   vertical-align:middle;color:var(--text);
 }
 tbody tr{transition:background .18s}
-tbody tr:hover{background:rgba(221,81,23,.09)}
+tbody tr:hover{background:rgba(212,175,55,.07)}
 tbody tr:last-child td{border-bottom:none}
 
 .lead-tag{
   display:inline-block;padding:4px 9px;border-radius:8px;
-  background:rgba(221,81,23,.18);border:1px solid rgba(221,81,23,.38);
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;font-weight:700;color:#ffbe9e;
-  white-space:nowrap;
+  background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.35);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;font-weight:700;
+  color:#f5dc82;white-space:nowrap;
 }
 
 .status-select{
-  padding:6px 11px;border-radius:999px;font-size:.76rem;font-weight:700;
+  min-height:34px;padding:6px 11px;border-radius:999px;font-size:.76rem;font-weight:700;
   cursor:pointer;outline:none;transition:all .2s var(--ease);
 }
-.status-select.st-done{
-  background:rgba(16,185,129,.16);color:var(--ok);border:1px solid rgba(110,231,183,.38);
-}
-.status-select.st-pending{
-  background:rgba(245,158,11,.16);color:var(--warn);border:1px solid rgba(251,191,36,.38);
-}
-.status-select option{background:#1d0704;color:#fff6f3}
+.status-select.st-done{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-line)}
+.status-select.st-pending{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)}
+.status-select option{background:#16110c;color:#fdfaf2}
 
-.link-png{
-  color:#93c5fd;font-weight:700;text-decoration:none;white-space:nowrap;
-}
+.link-png{color:#93c5fd;font-weight:700;text-decoration:none;white-space:nowrap}
 .link-png:hover{text-decoration:underline}
 .muted{color:var(--muted);font-size:.8rem}
-.empty-state{text-align:center;padding:36px 18px;color:var(--muted)}
+.empty-state{text-align:center;padding:38px 18px;color:var(--muted)}
 
-/* Drawer */
+/* Mobile Order Cards (hidden on desktop) */
+.mobile-cards{display:none}
+.order-card{
+  background:var(--surface);border:1px solid var(--gold-soft);border-radius:20px;
+  padding:16px;backdrop-filter:blur(16px);display:grid;gap:12px;
+}
+.order-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.order-cust{font-size:1.02rem;font-weight:800;margin-top:6px}
+.order-meta{font-size:.78rem;color:var(--muted);margin-top:2px}
+.order-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;
+  padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.28);
+  border:1px solid rgba(212,175,55,.14);font-size:.82rem;
+}
+.order-cell small{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);font-weight:700}
+.order-cell span{display:block;margin-top:2px;word-break:break-word}
+.order-cell.full{grid-column:1 / -1}
+.order-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.order-controls .status-select{width:100%;min-height:40px;border-radius:12px;text-align:center}
+.order-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* Drawer / Bottom Sheet */
 .drawer-backdrop{
-  position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.65);
-  display:none;justify-content:flex-end;backdrop-filter:blur(4px);
+  position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.7);
+  display:none;justify-content:flex-end;backdrop-filter:blur(5px);
 }
 .drawer-backdrop.open{display:flex}
 .drawer{
-  width:100%;max-width:460px;height:100%;background:#1b0604;
-  border-left:1px solid var(--line);padding:24px;overflow-y:auto;
+  width:100%;max-width:460px;height:100%;background:#140f0a;
+  border-left:1px solid var(--gold-soft);padding:22px;overflow-y:auto;
   display:flex;flex-direction:column;gap:14px;
 }
 .drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .close-btn{
-  width:36px;height:36px;border-radius:10px;border:1px solid var(--line);
+  width:38px;height:38px;border-radius:11px;border:1px solid var(--gold-soft);
   background:rgba(255,255,255,.06);color:#fff;font-size:1.1rem;cursor:pointer;
 }
 .detail-box{
   display:grid;gap:10px;padding:16px;border-radius:16px;
-  background:rgba(0,0,0,.35);border:1px solid var(--line);font-size:.88rem;
+  background:rgba(0,0,0,.38);border:1px solid var(--gold-soft);font-size:.88rem;
 }
-.detail-row{display:flex;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid rgba(205,116,87,.14)}
+.detail-row{display:flex;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid rgba(212,175,55,.14)}
 .detail-row:last-child{border:none;padding-bottom:0}
-.detail-row span{color:var(--clay);font-weight:700;flex-shrink:0}
+.detail-row span{color:var(--gold);font-weight:700;flex-shrink:0}
 .detail-row strong{text-align:right;word-break:break-word}
 .preview-img{
-  width:100%;border-radius:14px;border:1px solid var(--line);background:#120402;
+  width:100%;border-radius:14px;border:1px solid var(--gold-soft);background:#0c0906;
   max-height:280px;object-fit:contain;
 }
 
-@media(max-width:640px){
-  body{padding:14px 10px 40px}
-  .topbar{padding:16px}
+@media(max-width:1080px){
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media(max-width:768px){
+  body{padding:12px 12px 64px}
+  .topbar{padding:16px;border-radius:20px}
+  .controls{width:100%}
+  .controls .btn{flex:1 1 auto}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{padding:14px;border-radius:16px}
+  .kpi strong{font-size:1.55rem}
+  .breakdown{grid-template-columns:1fr;gap:10px}
+  .filters select{flex:1 1 calc(50% - 5px)}
+  .table-card{display:none}
+  .mobile-cards{display:grid;gap:12px}
+  .drawer-backdrop{align-items:flex-end;justify-content:center}
+  .drawer{
+    max-width:100%;height:88vh;border-left:none;border-top:1px solid var(--gold-soft);
+    border-radius:24px 24px 0 0;padding:20px 16px 28px;
+  }
+}
+
+@media(max-width:420px){
+  .order-grid,.order-controls{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -194,7 +262,7 @@ tbody tr:last-child td{border-bottom:none}
 <div class="wrap">
   <header class="topbar">
     <div>
-      <div class="brand-sub" id="vendorBadge">VENDOR PORTAL • OOTY-NISHANTHPRINTER</div>
+      <div class="brand-sub" id="vendorBadge">✦ VENDOR PORTAL • OOTY-NISHANTHPRINTER</div>
       <h1 id="portalHeading">OOTY-NISHANTHPRINTER — Customer Orders</h1>
       <p id="lastUpdated">Connecting to live Google Sheet…</p>
     </div>
@@ -202,7 +270,7 @@ tbody tr:last-child td{border-bottom:none}
       <div class="pill-live"><span class="pulse"></span><span id="autoLabel">Auto-Sync: 30s</span></div>
       <button class="btn" id="toggleAutoBtn" type="button" onclick="toggleAutoRefresh()">Pause Auto</button>
       <button class="btn" id="togglePassBtn" type="button" onclick="togglePasswords()">Show Passwords</button>
-      <button class="btn btn-primary" type="button" onclick="loadDashboardData(true)">↻ Refresh Now</button>
+      <button class="btn btn-gold" type="button" onclick="loadDashboardData(true)">↻ Refresh</button>
     </div>
   </header>
 
@@ -251,25 +319,26 @@ tbody tr:last-child td{border-bottom:none}
   </section>
 
   <section class="filters">
-    <input class="search" id="searchInput" type="search" placeholder="Search Lead ID, customer, WhatsApp, email, product, or theme…" oninput="renderTable()" />
-    <select id="paymentFilter" onchange="renderTable()">
+    <input class="search" id="searchInput" type="search" placeholder="Search Lead ID, customer, WhatsApp, product, or theme…" oninput="renderOrdersView()" />
+    <select id="paymentFilter" onchange="renderOrdersView()">
       <option value="ALL">All Payments</option>
       <option value="Not Received">Not Received</option>
       <option value="Received">Received</option>
     </select>
-    <select id="statusFilter" onchange="renderTable()">
-      <option value="ALL">All Fulfillment Status</option>
+    <select id="statusFilter" onchange="renderOrdersView()">
+      <option value="ALL">All Fulfillment</option>
       <option value="Pending Setup">Pending Setup</option>
       <option value="Completed">Completed</option>
     </select>
-    <select id="vendorFilter" onchange="renderTable()">
+    <select id="vendorFilter" onchange="renderOrdersView()">
       <option value="ALL">All Vendors</option>
     </select>
-    <select id="categoryFilter" onchange="renderTable()">
+    <select id="categoryFilter" onchange="renderOrdersView()">
       <option value="ALL">All Categories</option>
     </select>
   </section>
 
+  <!-- Desktop / Tablet Table -->
   <section class="table-card">
     <div class="table-scroll">
       <table>
@@ -293,6 +362,11 @@ tbody tr:last-child td{border-bottom:none}
         </tbody>
       </table>
     </div>
+  </section>
+
+  <!-- Mobile Cards -->
+  <section class="mobile-cards" id="mobileCards">
+    <div class="order-card"><div class="empty-state">Loading orders…</div></div>
   </section>
 </div>
 
@@ -331,13 +405,13 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
 (function applyVendorBranding(){
   if (ACTIVE_VENDOR_LOCK) {
     document.title = `${ACTIVE_VENDOR_LOCK} — Vendor Dashboard`;
-    $("vendorBadge").textContent = `VENDOR PORTAL • ${ACTIVE_VENDOR_LOCK}`;
+    $("vendorBadge").textContent = `✦ VENDOR PORTAL • ${ACTIVE_VENDOR_LOCK}`;
     $("portalHeading").textContent = `${ACTIVE_VENDOR_LOCK} — Customer Orders`;
     $("kpiVendorSub").textContent = `${ACTIVE_VENDOR_LOCK} customers only`;
     $("vendorFilter").style.display = "none";
     $("togglePassBtn").style.display = "none";
   } else {
-    $("vendorBadge").textContent = "OOTY_ORDERS • ALL VENDORS VIEW";
+    $("vendorBadge").textContent = "✦ OOTY_ORDERS • ALL VENDORS VIEW";
     $("portalHeading").textContent = "Storefront Setup Dashboard";
     $("kpiVendorSub").textContent = "All vendor submissions";
   }
@@ -465,7 +539,7 @@ async function loadDashboardData(manual = false){
     populateFilters();
     renderKPIs();
     renderBreakdowns();
-    renderTable();
+    renderOrdersView();
 
     const nowIST = new Intl.DateTimeFormat("en-IN", {
       timeZone: "Asia/Kolkata",
@@ -477,6 +551,7 @@ async function loadDashboardData(manual = false){
     $("lastUpdated").textContent = `Sync notice: ${err.message}`;
     if (!allOrders.length) {
       $("ordersBody").innerHTML = `<tr><td colspan="11" class="empty-state">${esc(err.message)}</td></tr>`;
+      $("mobileCards").innerHTML = `<div class="order-card"><div class="empty-state">${esc(err.message)}</div></div>`;
     }
   }
 }
@@ -576,15 +651,17 @@ function getFilteredOrders(){
   });
 }
 
-function renderTable(){
+function renderOrdersView(){
   const filtered = getFilteredOrders();
   const tbody = $("ordersBody");
+  const mobileWrap = $("mobileCards");
 
   if (!filtered.length) {
     const emptyMsg = ACTIVE_VENDOR_LOCK
       ? `No customer orders found for ${ACTIVE_VENDOR_LOCK}.`
       : "No matching orders found.";
     tbody.innerHTML = `<tr><td colspan="11" class="empty-state">${esc(emptyMsg)}</td></tr>`;
+    mobileWrap.innerHTML = `<div class="order-card"><div class="empty-state">${esc(emptyMsg)}</div></div>`;
     return;
   }
 
@@ -635,6 +712,58 @@ function renderTable(){
       </tr>
     `;
   }).join("");
+
+  mobileWrap.innerHTML = filtered.map((o, idx) => {
+    const origIdx = allOrders.indexOf(o);
+    const hasShot = /^https?:\/\//i.test(o.screenshotLink);
+    const isCompleted = o.fulfillment === "Completed";
+    const isReceived = o.payment === "Received";
+
+    return `
+      <article class="order-card" onclick="openDrawer(${origIdx})">
+        <div class="order-card-top">
+          <div>
+            <span class="lead-tag">${esc(o.leadId || `#${idx + 1}`)}</span>
+            <div class="order-cust">${esc(o.customerName || "—")}</div>
+            <div class="order-meta">${esc(o.timestamp)} • ${esc(o.whatsapp || "—")}</div>
+          </div>
+          <button class="btn" type="button" onclick="event.stopPropagation();openDrawer(${origIdx})">Details</button>
+        </div>
+
+        <div class="order-grid">
+          <div class="order-cell"><small>Category</small><span>${esc(o.category || "—")}</span></div>
+          <div class="order-cell"><small>Products</small><span>${esc(o.products || "—")}</span></div>
+          <div class="order-cell full"><small>Selected Template</small><span>${esc(o.template || "—")}</span></div>
+        </div>
+
+        <div class="order-controls" onclick="event.stopPropagation()">
+          <select
+            class="status-select ${isReceived ? "st-done" : "st-pending"}"
+            aria-label="Payment status for ${esc(o.leadId)}"
+            onchange="setPaymentStatus(${origIdx}, this.value)"
+          >
+            <option value="Not Received" ${!isReceived ? "selected" : ""}>Pay: Not Received</option>
+            <option value="Received" ${isReceived ? "selected" : ""}>Pay: Received</option>
+          </select>
+          <select
+            class="status-select ${isCompleted ? "st-done" : "st-pending"}"
+            aria-label="Fulfillment status for ${esc(o.leadId)}"
+            onchange="setFulfillmentStatus(${origIdx}, this.value)"
+          >
+            <option value="Pending Setup" ${!isCompleted ? "selected" : ""}>Pending Setup</option>
+            <option value="Completed" ${isCompleted ? "selected" : ""}>Completed</option>
+          </select>
+        </div>
+
+        <div class="order-foot" onclick="event.stopPropagation()">
+          ${hasShot
+            ? `<a class="link-png" href="${esc(o.screenshotLink)}" target="_blank" rel="noopener">View Screenshot ↗</a>`
+            : `<span class="muted">No screenshot</span>`}
+          <span class="muted">Tap card for full info</span>
+        </div>
+      </article>
+    `;
+  }).join("");
 }
 
 async function setPaymentStatus(index, nextPayment){
@@ -644,7 +773,7 @@ async function setPaymentStatus(index, nextPayment){
   const prevPayment = order.payment;
   order.payment = nextPayment;
   renderKPIs();
-  renderTable();
+  renderOrdersView();
   if ($("drawerBackdrop").classList.contains("open")) {
     openDrawer(index);
   }
@@ -669,7 +798,7 @@ async function setPaymentStatus(index, nextPayment){
   } catch (err) {
     order.payment = prevPayment;
     renderKPIs();
-    renderTable();
+    renderOrdersView();
     if ($("drawerBackdrop").classList.contains("open")) {
       openDrawer(index);
     }
@@ -684,7 +813,7 @@ async function setFulfillmentStatus(index, nextStatus){
   const prevStatus = order.fulfillment;
   order.fulfillment = nextStatus;
   renderKPIs();
-  renderTable();
+  renderOrdersView();
   if ($("drawerBackdrop").classList.contains("open")) {
     openDrawer(index);
   }
@@ -709,7 +838,7 @@ async function setFulfillmentStatus(index, nextStatus){
   } catch (err) {
     order.fulfillment = prevStatus;
     renderKPIs();
-    renderTable();
+    renderOrdersView();
     if ($("drawerBackdrop").classList.contains("open")) {
       openDrawer(index);
     }
@@ -722,7 +851,7 @@ function togglePasswords(){
   showPasswords = !showPasswords;
   $("passHeader").style.display = showPasswords ? "" : "none";
   $("togglePassBtn").textContent = showPasswords ? "Hide Passwords" : "Show Passwords";
-  renderTable();
+  renderOrdersView();
 }
 
 function toggleAutoRefresh(){
@@ -773,7 +902,7 @@ function openDrawer(index){
   let actionsHtml = `
     ${payToggleBtn}
     ${statusToggleBtn}
-    <a class="btn btn-primary" href="${waHref}" target="_blank" rel="noopener">Message Customer on WhatsApp ↗</a>
+    <a class="btn btn-gold" href="${waHref}" target="_blank" rel="noopener">WhatsApp Customer ↗</a>
   `;
   if (/^https?:\/\//i.test(o.screenshotLink)) {
     actionsHtml += `<a class="btn" href="${esc(o.screenshotLink)}" target="_blank" rel="noopener">Open Drive PNG ↗</a>`;
