@@ -328,7 +328,17 @@ function normalizeRow(obj){
   };
 }
 
-// Primary fetch via Google Visualization JSONP (works on any Google Sheet once shared/viewable)
+// Primary fetch via deployed Google Apps Script doGet JSON endpoint
+async function fetchViaScript(){
+  const res = await fetch(`${SCRIPT_URL}?format=json`, { method: "GET", cache: "no-store" });
+  const data = await res.json();
+  if (!data || !data.ok || !Array.isArray(data.orders)) {
+    throw new Error((data && data.error) || "Apps Script JSON response invalid");
+  }
+  return data.orders.map(normalizeRow).filter(r => r.leadId || r.customerName);
+}
+
+// Fallback fetch via Google Visualization JSONP
 function fetchViaGviz(){
   return new Promise((resolve, reject) => {
     const cbName = "gvizCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
@@ -374,8 +384,13 @@ function fetchViaGviz(){
 async function loadDashboardData(manual = false){
   try {
     if (manual) $("lastUpdated").textContent = "Refreshing live orders…";
-    const rows = await fetchViaGviz();
-    // Newest orders first
+    let rows = [];
+    try {
+      rows = await fetchViaScript();
+    } catch (_scriptErr) {
+      rows = await fetchViaGviz();
+    }
+
     allOrders = rows.slice().reverse();
 
     populateFilters();
@@ -390,7 +405,7 @@ async function loadDashboardData(manual = false){
     }).format(new Date());
     $("lastUpdated").textContent = `Live synced • Last updated: ${nowIST} IST`;
   } catch (err) {
-    $("lastUpdated").textContent = `Sync notice: ${err.message} (ensure OOTY_ORDERS sheet allows view access)`;
+    $("lastUpdated").textContent = `Sync notice: ${err.message}`;
     if (!allOrders.length) {
       $("ordersBody").innerHTML = `<tr><td colspan="10" class="empty-state">${esc(err.message)}</td></tr>`;
     }
@@ -569,7 +584,6 @@ function openDrawer(index){
   }
   $("drawerActions").innerHTML = actionsHtml;
 
-  // Convert Drive view URL into direct thumbnail preview when possible
   const match = o.screenshotLink.match(/\/d\/([a-zA-Z0-9_-]+)/);
   if (match && match[1]) {
     const thumbUrl = `https://drive.google.com/thumbnail?id=${match[1]}&sz=w800`;
