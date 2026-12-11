@@ -27,7 +27,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif}
 .b2{width:460px;height:460px;background:var(--orange);bottom:-180px;left:-140px;opacity:.28;animation-duration:25s}
 @keyframes drift{to{transform:translate(65px,45px) scale(1.15)}}
 
-.wrap{position:relative;z-index:2;max-width:1360px;margin:0 auto}
+.wrap{position:relative;z-index:2;max-width:1420px;margin:0 auto}
 
 /* Top bar */
 .topbar{
@@ -66,7 +66,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif}
 .btn-ok:hover{background:rgba(16,185,129,.32)}
 
 /* KPI Grid */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px;margin-bottom:20px}
 .kpi{
   background:var(--glass);border:1px solid var(--line);border-radius:20px;
   padding:18px 20px;backdrop-filter:blur(14px);
@@ -97,7 +97,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif}
   padding:14px 16px;margin-bottom:16px;backdrop-filter:blur(14px);
 }
 .search{
-  flex:1 1 240px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);
+  flex:1 1 220px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);
   background:rgba(16,4,2,.75);color:var(--text);font:inherit;font-size:.9rem;outline:none;
 }
 .search:focus{border-color:var(--orange)}
@@ -134,7 +134,7 @@ tbody tr:last-child td{border-bottom:none}
   white-space:nowrap;
 }
 
-/* Interactive Status Select inside Table */
+/* Interactive Status Selects inside Table */
 .status-select{
   padding:6px 11px;border-radius:999px;font-size:.76rem;font-weight:700;
   cursor:pointer;outline:none;transition:all .2s var(--ease);
@@ -161,7 +161,7 @@ tbody tr:last-child td{border-bottom:none}
 }
 .drawer-backdrop.open{display:flex}
 .drawer{
-  width:100%;max-width:440px;height:100%;background:#1b0604;
+  width:100%;max-width:460px;height:100%;background:#1b0604;
   border-left:1px solid var(--line);padding:24px;overflow-y:auto;
   display:flex;flex-direction:column;gap:14px;
 }
@@ -214,6 +214,16 @@ tbody tr:last-child td{border-bottom:none}
       <span>All vendor submissions</span>
     </div>
     <div class="kpi">
+      <small>Payment Received</small>
+      <strong id="kpiPaid" style="color:var(--ok)">0</strong>
+      <span>Marked received</span>
+    </div>
+    <div class="kpi">
+      <small>Payment Not Received</small>
+      <strong id="kpiUnpaid" style="color:var(--warn)">0</strong>
+      <span>Awaiting payment</span>
+    </div>
+    <div class="kpi">
       <small>Pending Setup</small>
       <strong id="kpiPending" style="color:var(--warn)">0</strong>
       <span>Awaiting storefront launch</span>
@@ -227,11 +237,6 @@ tbody tr:last-child td{border-bottom:none}
       <small>Today (IST)</small>
       <strong id="kpiToday">0</strong>
       <span id="kpiDateLabel">2026-12-12</span>
-    </div>
-    <div class="kpi">
-      <small>Screenshots Saved</small>
-      <strong id="kpiShots">0</strong>
-      <span>Stored in Google Drive</span>
     </div>
   </section>
 
@@ -248,6 +253,11 @@ tbody tr:last-child td{border-bottom:none}
 
   <section class="filters">
     <input class="search" id="searchInput" type="search" placeholder="Search Lead ID, customer, WhatsApp, email, product, or theme…" oninput="renderTable()" />
+    <select id="paymentFilter" onchange="renderTable()">
+      <option value="ALL">All Payments</option>
+      <option value="Not Received">Not Received</option>
+      <option value="Received">Received</option>
+    </select>
     <select id="statusFilter" onchange="renderTable()">
       <option value="ALL">All Fulfillment Status</option>
       <option value="Pending Setup">Pending Setup</option>
@@ -258,11 +268,6 @@ tbody tr:last-child td{border-bottom:none}
     </select>
     <select id="categoryFilter" onchange="renderTable()">
       <option value="ALL">All Categories</option>
-    </select>
-    <select id="shotFilter" onchange="renderTable()">
-      <option value="ALL">All Screenshots</option>
-      <option value="HAS_SHOT">Has Screenshot</option>
-      <option value="NO_SHOT">Missing Screenshot</option>
     </select>
   </section>
 
@@ -280,11 +285,12 @@ tbody tr:last-child td{border-bottom:none}
             <th>Products</th>
             <th>Selected Template</th>
             <th>Screenshot</th>
+            <th>Payment</th>
             <th>Fulfillment Status</th>
           </tr>
         </thead>
         <tbody id="ordersBody">
-          <tr><td colspan="10" class="empty-state">Loading orders…</td></tr>
+          <tr><td colspan="11" class="empty-state">Loading orders…</td></tr>
         </tbody>
       </table>
     </div>
@@ -339,8 +345,15 @@ function normalizeFulfillment(rawVal){
   return "Pending Setup";
 }
 
+function normalizePayment(rawVal){
+  const v = String(rawVal || "").trim();
+  if (/^(received|paid)$/i.test(v)) return "Received";
+  return "Not Received";
+}
+
 function normalizeRow(obj){
   const rawFulfillment = obj["Fulfillment Status"] || obj.fulfillmentStatus || obj["Col11"] || "";
+  const rawPayment = obj["Payment Status"] || obj.paymentStatus || obj["Col13"] || "";
   return {
     leadId: String(obj["Lead ID"] || obj["Order ID"] || obj.leadId || "").trim(),
     timestamp: String(obj["Timestamp (IST)"] || obj.timestamp || "").trim(),
@@ -353,7 +366,8 @@ function normalizeRow(obj){
     products: String(obj["Products"] || obj.products || "").trim(),
     template: String(obj["Selected Template"] || obj.selectedTemplate || "").trim(),
     screenshotLink: String(obj["Screenshot Link"] || obj.screenshotLink || "").trim(),
-    fulfillment: normalizeFulfillment(rawFulfillment)
+    fulfillment: normalizeFulfillment(rawFulfillment),
+    payment: normalizePayment(rawPayment)
   };
 }
 
@@ -436,7 +450,7 @@ async function loadDashboardData(manual = false){
   } catch (err) {
     $("lastUpdated").textContent = `Sync notice: ${err.message}`;
     if (!allOrders.length) {
-      $("ordersBody").innerHTML = `<tr><td colspan="10" class="empty-state">${esc(err.message)}</td></tr>`;
+      $("ordersBody").innerHTML = `<tr><td colspan="11" class="empty-state">${esc(err.message)}</td></tr>`;
     }
   }
 }
@@ -462,16 +476,18 @@ function populateFilters(){
 function renderKPIs(){
   const today = getTodayIST();
   const todayCount = allOrders.filter(o => o.timestamp.startsWith(today)).length;
-  const shotCount = allOrders.filter(o => /^https?:\/\//i.test(o.screenshotLink)).length;
   const completedCount = allOrders.filter(o => o.fulfillment === "Completed").length;
   const pendingCount = allOrders.length - completedCount;
+  const paidCount = allOrders.filter(o => o.payment === "Received").length;
+  const unpaidCount = allOrders.length - paidCount;
 
   $("kpiTotal").textContent = allOrders.length;
+  $("kpiPaid").textContent = paidCount;
+  $("kpiUnpaid").textContent = unpaidCount;
   $("kpiPending").textContent = pendingCount;
   $("kpiCompleted").textContent = completedCount;
   $("kpiToday").textContent = todayCount;
   $("kpiDateLabel").textContent = today;
-  $("kpiShots").textContent = shotCount;
 }
 
 function countMap(items){
@@ -511,20 +527,18 @@ function renderBreakdowns(){
 
 function getFilteredOrders(){
   const q = $("searchInput").value.trim().toLowerCase();
+  const pay = $("paymentFilter").value;
   const st = $("statusFilter").value;
   const v = $("vendorFilter").value;
   const c = $("categoryFilter").value;
-  const s = $("shotFilter").value;
 
   return allOrders.filter(o => {
+    if (pay !== "ALL" && o.payment !== pay) return false;
     if (st !== "ALL" && o.fulfillment !== st) return false;
     if (v !== "ALL" && getVendorPrefix(o.leadId) !== v) return false;
     if (c !== "ALL" && o.category !== c) return false;
-    const hasShot = /^https?:\/\//i.test(o.screenshotLink);
-    if (s === "HAS_SHOT" && !hasShot) return false;
-    if (s === "NO_SHOT" && hasShot) return false;
     if (!q) return true;
-    const hay = `${o.leadId} ${o.customerName} ${o.whatsapp} ${o.category} ${o.gmailId} ${o.products} ${o.template} ${o.fulfillment}`.toLowerCase();
+    const hay = `${o.leadId} ${o.customerName} ${o.whatsapp} ${o.category} ${o.gmailId} ${o.products} ${o.template} ${o.payment} ${o.fulfillment}`.toLowerCase();
     return hay.includes(q);
   });
 }
@@ -534,7 +548,7 @@ function renderTable(){
   const tbody = $("ordersBody");
 
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="10" class="empty-state">No matching orders found.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="11" class="empty-state">No matching orders found.</td></tr>`;
     return;
   }
 
@@ -542,6 +556,7 @@ function renderTable(){
     const origIdx = allOrders.indexOf(o);
     const hasShot = /^https?:\/\//i.test(o.screenshotLink);
     const isCompleted = o.fulfillment === "Completed";
+    const isReceived = o.payment === "Received";
     const passCell = showPasswords
       ? `<td><span class="muted">${esc(o.gmailPass || "—")}</span></td>`
       : "";
@@ -563,6 +578,16 @@ function renderTable(){
         </td>
         <td onclick="event.stopPropagation()">
           <select
+            class="status-select ${isReceived ? "st-done" : "st-pending"}"
+            aria-label="Payment status for ${esc(o.leadId)}"
+            onchange="setPaymentStatus(${origIdx}, this.value)"
+          >
+            <option value="Not Received" ${!isReceived ? "selected" : ""}>Not Received</option>
+            <option value="Received" ${isReceived ? "selected" : ""}>Received</option>
+          </select>
+        </td>
+        <td onclick="event.stopPropagation()">
+          <select
             class="status-select ${isCompleted ? "st-done" : "st-pending"}"
             aria-label="Fulfillment status for ${esc(o.leadId)}"
             onchange="setFulfillmentStatus(${origIdx}, this.value)"
@@ -574,6 +599,46 @@ function renderTable(){
       </tr>
     `;
   }).join("");
+}
+
+async function setPaymentStatus(index, nextPayment){
+  const order = allOrders[index];
+  if (!order) return;
+
+  const prevPayment = order.payment;
+  order.payment = nextPayment;
+  renderKPIs();
+  renderTable();
+  if ($("drawerBackdrop").classList.contains("open")) {
+    openDrawer(index);
+  }
+  $("lastUpdated").textContent = `Saving payment for ${order.leadId} → ${nextPayment}…`;
+
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "updatePayment",
+        isComplete: true,
+        orderId: order.leadId,
+        paymentStatus: nextPayment
+      })
+    });
+    const data = await res.json();
+    if (!data || data.status !== "success") {
+      throw new Error((data && data.message) || "Payment update failed");
+    }
+    $("lastUpdated").textContent = `Payment updated for ${order.leadId} → ${nextPayment}`;
+  } catch (err) {
+    order.payment = prevPayment;
+    renderKPIs();
+    renderTable();
+    if ($("drawerBackdrop").classList.contains("open")) {
+      openDrawer(index);
+    }
+    $("lastUpdated").textContent = `Payment sync failed: ${err.message}`;
+  }
 }
 
 async function setFulfillmentStatus(index, nextStatus){
@@ -640,6 +705,7 @@ function openDrawer(index){
 
   const rows = [
     ["Lead ID", o.leadId],
+    ["Payment Status", o.payment],
     ["Fulfillment Status", o.fulfillment],
     ["Timestamp (IST)", o.timestamp],
     ["Customer Name", o.customerName],
@@ -659,12 +725,17 @@ function openDrawer(index){
   const waText = encodeURIComponent(`Hi ${o.customerName || "there"}, your storefront (${o.leadId}) is ready!`);
   const waHref = cleanPhone ? `https://wa.me/${cleanPhone}?text=${waText}` : `https://wa.me/${ADMIN_WHATSAPP}`;
 
-  const toggleBtn = o.fulfillment === "Completed"
+  const payToggleBtn = o.payment === "Received"
+    ? `<button class="btn" type="button" onclick="setPaymentStatus(${index}, 'Not Received')">Mark Payment Not Received</button>`
+    : `<button class="btn btn-ok" type="button" onclick="setPaymentStatus(${index}, 'Received')">✓ Mark Payment Received</button>`;
+
+  const statusToggleBtn = o.fulfillment === "Completed"
     ? `<button class="btn" type="button" onclick="setFulfillmentStatus(${index}, 'Pending Setup')">Mark Pending Setup</button>`
     : `<button class="btn btn-ok" type="button" onclick="setFulfillmentStatus(${index}, 'Completed')">✓ Mark Completed</button>`;
 
   let actionsHtml = `
-    ${toggleBtn}
+    ${payToggleBtn}
+    ${statusToggleBtn}
     <a class="btn btn-primary" href="${waHref}" target="_blank" rel="noopener">Message Customer on WhatsApp ↗</a>
   `;
   if (/^https?:\/\//i.test(o.screenshotLink)) {
