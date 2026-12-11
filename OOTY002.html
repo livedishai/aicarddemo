@@ -386,15 +386,30 @@ document.addEventListener("keydown", e => {
   }
 });
 
+/* ---------- Vendor & Backend Config ---------- */
+// Set VENDOR_ID to "OOTY001", "OOTY002", "OOTY003", "OOTY004", etc.
+// If left "", it automatically detects the vendor code from the HTML filename (e.g., OOTY002.html -> OOTY002).
+const VENDOR_ID = "OOTY002";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKodn5zebZVYngh-zJ8vqH0Jwd1377ZkVJ_2NqHsyJ5K0p37_PDXZ8KVoU7gvLlQ/exec";
 const ADMIN_WHATSAPP = "917019743880";
+
+function resolveVendorId(){
+  const manual = String(VENDOR_ID || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+  if (manual) return manual;
+  const page = (window.location.pathname.split("/").pop() || "").replace(/\.html?$/i, "");
+  const fromFile = page.toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+  return fromFile || "OOTY003";
+}
+
+const ACTIVE_VENDOR = resolveVendorId();
 
 function newSubmissionKey(){
   return "SUB-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8).toUpperCase();
 }
 
 const state = {
-  leadId: "OOTY002-NEW",
+  vendorId: ACTIVE_VENDOR,
+  leadId: `${ACTIVE_VENDOR}-NEW`,
   submissionKey: newSubmissionKey(),
   currentStep: 1,
   customerName: "",
@@ -499,6 +514,7 @@ async function reserveCompletedOrderRow(){
   const tpl = TEMPLATES[state.templateIndex];
   const payload = {
     ...state,
+    vendorId: ACTIVE_VENDOR,
     selectedTemplate: `${state.category || "Store"} — ${tpl.name}`,
     templateFile: `${getCategoryFolder()}/${tpl.file}`,
     isComplete: true,
@@ -511,7 +527,7 @@ async function reserveCompletedOrderRow(){
       body:JSON.stringify(payload)
     });
     const data = await res.json();
-    const resolvedId = (data && (data.leadId || data.orderId)) || state.leadId;
+    const resolvedId = (data && (data.leadId || data.orderId)) || `${ACTIVE_VENDOR}-001`;
     state.leadId = resolvedId;
     return {
       ok: Boolean(data && data.status === "success"),
@@ -523,7 +539,7 @@ async function reserveCompletedOrderRow(){
     console.error("Failed to reserve order row:", e);
     return {
       ok: false,
-      leadId: state.leadId,
+      leadId: `${ACTIVE_VENDOR}-001`,
       driveUrl: "",
       driveError: e && e.message ? e.message : "Network error reaching Apps Script"
     };
@@ -542,6 +558,7 @@ async function attachOrderScreenshot(leadId, screenshotBase64){
       body:JSON.stringify({
         action: "attachScreenshot",
         isComplete: true,
+        vendorId: ACTIVE_VENDOR,
         orderId: leadId,
         customerName: state.customerName,
         screenshotBase64
@@ -745,7 +762,7 @@ async function finishSetup(){
   waNote.textContent = "Uploading screenshot to Google Drive before opening WhatsApp…";
 
   const reserved = await reserveCompletedOrderRow();
-  const finalLeadId = reserved.leadId || "OOTY002-001";
+  const finalLeadId = reserved.leadId || `${ACTIVE_VENDOR}-001`;
 
   // Render Step 6 with the real Lead ID visible before capturing the screenshot
   renderSummaryRows(finalLeadId);
@@ -801,7 +818,8 @@ async function finishSetup(){
 }
 
 function startNewOrder(){
-  state.leadId = "OOTY002-NEW";
+  state.vendorId = ACTIVE_VENDOR;
+  state.leadId = `${ACTIVE_VENDOR}-NEW`;
   state.submissionKey = newSubmissionKey();
   state.customerName = "";
   state.whatsappNumber = "";
