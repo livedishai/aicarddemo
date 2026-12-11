@@ -457,10 +457,10 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 })();
 
 /* ---------- Render Summary Rows ---------- */
-function renderSummaryRows(orderId){
+function renderSummaryRows(leadId){
   const selectedLabel = `${state.category} — ${TEMPLATES[state.templateIndex].name}`;
   const rows = [
-    ["Order ID", orderId],
+    ["Lead ID", leadId],
     ["Customer name", state.customerName],
     ["WhatsApp", state.whatsappNumber],
     ["Category", state.category],
@@ -494,15 +494,15 @@ async function captureSummaryScreenshot(){
   }
 }
 
-/* ---------- Sync Completed Order to Google Sheets & Drive ---------- */
-async function syncCompletedOrder(screenshotBase64){
+/* ---------- Phase 1: Reserve Sequential Lead ID & Save Row ---------- */
+async function reserveCompletedOrderRow(){
   const tpl = TEMPLATES[state.templateIndex];
   const payload = {
     ...state,
     selectedTemplate: `${state.category || "Store"} — ${tpl.name}`,
     templateFile: `${getCategoryFolder()}/${tpl.file}`,
     isComplete: true,
-    screenshotBase64
+    screenshotBase64: ""
   };
   try{
     const res = await fetch(SCRIPT_URL,{
@@ -511,31 +511,61 @@ async function syncCompletedOrder(screenshotBase64){
       body:JSON.stringify(payload)
     });
     const data = await res.json();
-    if(data && data.orderId){
-      state.leadId = data.orderId;
-    }
+    const resolvedId = (data && (data.leadId || data.orderId)) || state.leadId;
+    state.leadId = resolvedId;
     return {
       ok: Boolean(data && data.status === "success"),
-      orderId: (data && data.orderId) || state.leadId,
+      leadId: resolvedId,
       driveUrl: (data && data.driveUrl) || "",
-      driveError: (data && data.driveError) || (data && data.message) || ""
+      driveError: (data && (data.driveError || data.message)) || ""
     };
   }catch(e){
-    console.error("Failed to sync order:", e);
+    console.error("Failed to reserve order row:", e);
     return {
       ok: false,
-      orderId: state.leadId,
+      leadId: state.leadId,
       driveUrl: "",
       driveError: e && e.message ? e.message : "Network error reaching Apps Script"
     };
   }
 }
 
-function buildWhatsAppUrl(orderId, driveUrl){
+/* ---------- Phase 2: Upload & Attach Screenshot to Row ---------- */
+async function attachOrderScreenshot(leadId, screenshotBase64){
+  if (!screenshotBase64) {
+    return { driveUrl: "", driveError: "No screenshot image data captured." };
+  }
+  try{
+    const res = await fetch(SCRIPT_URL,{
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({
+        action: "attachScreenshot",
+        isComplete: true,
+        orderId: leadId,
+        customerName: state.customerName,
+        screenshotBase64
+      })
+    });
+    const data = await res.json();
+    return {
+      driveUrl: (data && data.driveUrl) || "",
+      driveError: (data && (data.driveError || data.message)) || ""
+    };
+  }catch(e){
+    console.error("Failed to attach screenshot:", e);
+    return {
+      driveUrl: "",
+      driveError: e && e.message ? e.message : "Failed to upload screenshot."
+    };
+  }
+}
+
+function buildWhatsAppUrl(leadId, driveUrl){
   const tpl = TEMPLATES[state.templateIndex];
   const lines = [
     `*New Storefront Order Completed!*`,
-    `• *Order ID:* ${orderId}`,
+    `• *Lead ID:* ${leadId}`,
     `• *Customer:* ${state.customerName}`,
     `• *WhatsApp:* ${state.whatsappNumber}`,
     `• *Category:* ${state.category}`,
@@ -701,11 +731,10 @@ async function finishSetup(){
   const b = $("syncStatusBadge");
 
   btn.disabled = true;
-  btn.textContent = "Saving order & screenshot…";
+  btn.textContent = "Assigning Lead ID…";
 
-  // Reset Step 6 status indicators before rendering
   b.classList.remove("warn");
-  b.textContent = "● Capturing screenshot & saving order…";
+  b.textContent = "● Assigning Lead ID & saving order…";
   diagBanner.classList.remove("show");
   diagText.textContent = "";
 
@@ -715,43 +744,52 @@ async function finishSetup(){
   waBtn.textContent = "Preparing screenshot link…";
   waNote.textContent = "Uploading screenshot to Google Drive before opening WhatsApp…";
 
-  renderSummaryRows("Assigning Order ID…");
+  const reserved = await reserveCompletedOrderRow();
+  const finalLeadId = reserved.leadId || "OOTY003-001";
+
+  // Render Step 6 with the real Lead ID visible before capturing the screenshot
+  renderSummaryRows(finalLeadId);
   goToStep(6);
 
-  await new Promise(r => setTimeout(r, 260));
+  await new Promise(r => setTimeout(r, 300));
   const screenshotBase64 = await captureSummaryScreenshot();
-  const result = await syncCompletedOrder(screenshotBase64);
 
-  renderSummaryRows(result.orderId);
+  let driveUrl = reserved.driveUrl || "";
+  let driveError = reserved.driveError || "";
 
-  if(!result.ok){
+  if (reserved.ok && screenshotBase64) {
+    const attached = await attachOrderScreenshot(finalLeadId, screenshotBase64);
+    driveUrl = attached.driveUrl || driveUrl;
+    driveError = attached.driveError || "";
+  }
+
+  if(!reserved.ok){
     b.textContent = "● Sync failed — check Apps Script deployment";
     b.classList.add("warn");
-    if (result.driveError) {
-      diagText.textContent = result.driveError;
+    if (driveError) {
+      diagText.textContent = driveError;
       diagBanner.classList.add("show");
     }
-  } else if (result.driveUrl) {
-    b.textContent = `● Saved (${result.orderId}) to Sheets & Google Drive`;
+  } else if (driveUrl) {
+    b.textContent = `● Saved (${finalLeadId}) to Sheets & Google Drive`;
   } else {
-    b.textContent = `● Saved (${result.orderId}) to Google Sheets only`;
+    b.textContent = `● Saved (${finalLeadId}) to Google Sheets only`;
     b.classList.add("warn");
-    diagText.textContent = result.driveError || "Drive link was not returned (check DriveApp permissions in Apps Script).";
+    diagText.textContent = driveError || "Drive link was not returned.";
     diagBanner.classList.add("show");
   }
 
-  // Enable and highlight the WhatsApp button once Drive upload finishes
-  const waUrl = buildWhatsAppUrl(result.orderId, result.driveUrl);
+  const waUrl = buildWhatsAppUrl(finalLeadId, driveUrl);
   waBtn.href = waUrl;
   waBtn.classList.remove("disabled");
   waBtn.classList.add("ready");
-  waBtn.textContent = result.driveUrl
+  waBtn.textContent = driveUrl
     ? "Send Screenshot Link on WhatsApp ↗"
     : "Send Order Summary on WhatsApp ↗";
 
   const popup = window.open(waUrl, "_blank");
   if (!popup || popup.closed || typeof popup.closed === "undefined") {
-    waNote.textContent = result.driveUrl
+    waNote.textContent = driveUrl
       ? "Drive link ready! Tap the green WhatsApp button above to send it."
       : "Popup blocked on mobile — tap the green WhatsApp button above to send.";
   } else {
