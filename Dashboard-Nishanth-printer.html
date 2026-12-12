@@ -93,21 +93,6 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif}
 .kpi strong{display:block;font-family:Fraunces,Georgia,serif;font-size:1.85rem;margin:6px 0 3px;line-height:1.1;color:#ffffff}
 .kpi span{font-size:.78rem;color:#ffffff}
 
-/* Breakdown Strip */
-.breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
-.panel{
-  background:var(--glass);border:1px solid var(--line);border-radius:20px;
-  padding:18px 20px;backdrop-filter:blur(16px);
-}
-.panel h2{font-size:1.02rem;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.panel h2 span{font-family:Manrope,sans-serif;font-size:.74rem;color:#ffffff;font-weight:700}
-.bar-list{display:grid;gap:10px}
-.bar-item{display:grid;gap:5px}
-.bar-meta{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;font-weight:600}
-.bar-meta b{color:#ffffff}
-.track{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
-.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--rust),var(--orange));transition:width .45s var(--ease)}
-
 /* Filter Bar */
 .filters{
   display:flex;flex-wrap:wrap;gap:10px;align-items:center;
@@ -230,7 +215,6 @@ tbody tr:last-child td{border-bottom:none}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .kpi{padding:14px;border-radius:16px}
   .kpi strong{font-size:1.55rem}
-  .breakdown{grid-template-columns:1fr;gap:10px}
   .filters select{flex:1 1 calc(50% - 5px)}
   .table-card{display:none}
   .mobile-cards{display:grid;gap:12px}
@@ -268,7 +252,6 @@ tbody tr:last-child td{border-bottom:none}
     <div class="kpi">
       <small>My Customers</small>
       <strong id="kpiTotal">0</strong>
-      <span id="kpiVendorSub">OOTY-NISHANTHPRINTER orders</span>
     </div>
     <div class="kpi">
       <small>Payment Received</small>
@@ -290,17 +273,6 @@ tbody tr:last-child td{border-bottom:none}
       <small>Today (IST)</small>
       <strong id="kpiToday">0</strong>
       <span id="kpiDateLabel">2026-12-12</span>
-    </div>
-  </section>
-
-  <section class="breakdown">
-    <div class="panel">
-      <h2>Lead IDs under Vendor <span id="vendorCountBadge">0 leads</span></h2>
-      <div class="bar-list" id="vendorBars"></div>
-    </div>
-    <div class="panel">
-      <h2>Orders by Category <span id="catCountBadge">0 categories</span></h2>
-      <div class="bar-list" id="categoryBars"></div>
     </div>
   </section>
 
@@ -393,13 +365,11 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
     document.title = `${ACTIVE_VENDOR_LOCK} — Vendor Dashboard`;
     $("vendorBadge").textContent = `VENDOR PORTAL • ${ACTIVE_VENDOR_LOCK}`;
     $("portalHeading").textContent = `${ACTIVE_VENDOR_LOCK} — Customer Orders`;
-    $("kpiVendorSub").textContent = `${ACTIVE_VENDOR_LOCK} customers only`;
     $("vendorFilter").style.display = "none";
     $("togglePassBtn").style.display = "none";
   } else {
     $("vendorBadge").textContent = "OOTY_ORDERS • ALL VENDORS VIEW";
     $("portalHeading").textContent = "Storefront Setup Dashboard";
-    $("kpiVendorSub").textContent = "All vendor submissions";
   }
 })();
 
@@ -524,7 +494,6 @@ async function loadDashboardData(manual = false){
 
     populateFilters();
     renderKPIs();
-    renderBreakdowns();
     renderOrdersView();
 
     const nowIST = new Intl.DateTimeFormat("en-IN", {
@@ -575,47 +544,6 @@ function renderKPIs(){
   $("kpiCompleted").textContent = completedCount;
   $("kpiToday").textContent = todayCount;
   $("kpiDateLabel").textContent = today;
-}
-
-function countMap(items){
-  const map = new Map();
-  items.forEach(k => {
-    const key = k || "Unspecified";
-    map.set(key, (map.get(key) || 0) + 1);
-  });
-  return [...map.entries()].sort((a, b) => b[1] - a[1]);
-}
-
-function renderBarGroup(containerId, entries, maxVal){
-  const el = $(containerId);
-  if (!entries.length) {
-    el.innerHTML = `<div class="muted">No orders yet for this view</div>`;
-    return;
-  }
-  el.innerHTML = entries.map(([label, count]) => {
-    const pct = maxVal ? Math.max(8, Math.round((count / maxVal) * 100)) : 0;
-    return `
-      <div class="bar-item">
-        <div class="bar-meta"><span>${esc(label)}</span><b>${count}</b></div>
-        <div class="track"><div class="fill" style="width:${pct}%"></div></div>
-      </div>
-    `;
-  }).join("");
-}
-
-function renderBreakdowns(){
-  const leftEntries = ACTIVE_VENDOR_LOCK
-    ? countMap(allOrders.map(o => o.leadId))
-    : countMap(allOrders.map(o => getVendorPrefix(o.leadId)));
-  const catEntries = countMap(allOrders.map(o => o.category));
-
-  $("vendorCountBadge").textContent = ACTIVE_VENDOR_LOCK
-    ? `${leftEntries.length} leads`
-    : `${leftEntries.length} groups`;
-  $("catCountBadge").textContent = `${catEntries.length} categories`;
-
-  renderBarGroup("vendorBars", leftEntries, leftEntries[0]?.[1] || 1);
-  renderBarGroup("categoryBars", catEntries, catEntries[0]?.[1] || 1);
 }
 
 function getFilteredOrders(){
